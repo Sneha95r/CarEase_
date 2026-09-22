@@ -1,8 +1,19 @@
 /* ==========================================
-   CAS MANAGER PORTAL - APP LOGIC & ENGINE (INDIAN MARKET EDITION)
+   CAREASE MANAGER PORTAL - APP LOGIC & ENGINE
+   Itemized Pricing Edition (Base Fee + Fuel + Driver Allowance)
    ========================================== */
 
-// Initial Seed Data (Localized for India in INR)
+// Fuel / Energy Pricing Constants in India (INR)
+const FUEL_RATES = {
+  'Petrol': 102, // ₹102 per Liter
+  'Diesel': 90,  // ₹90 per Liter
+  'Electric': 15, // ₹15 per kWh
+  'Hybrid': 96    // ₹96 per Liter
+};
+
+const DEFAULT_DRIVER_DAILY_RATE = 600; // ₹600 / day driver allowance
+
+// Initial Seed Data with Fuel Mileage & Distance Specs
 const INITIAL_DATA = {
   cars: [
     {
@@ -14,8 +25,9 @@ const INITIAL_DATA = {
       licensePlate: 'KA-01-EV-8899',
       seats: 5,
       fuel: 'Electric',
+      mileage: 8, // 8 km per kWh
       dailyRate: 3500,
-      status: 'available', // available, rented, maintenance, disabled
+      status: 'available',
       image: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&w=800&q=80',
       features: ['465km Range', '360° Camera', 'JBL Sound System', 'Sunroof']
     },
@@ -28,6 +40,7 @@ const INITIAL_DATA = {
       licensePlate: 'HR-26-DQ-3333',
       seats: 5,
       fuel: 'Petrol',
+      mileage: 11, // 11 km / Liter
       dailyRate: 11500,
       status: 'rented',
       image: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&w=800&q=80',
@@ -42,6 +55,7 @@ const INITIAL_DATA = {
       licensePlate: 'MH-12-PA-5500',
       seats: 7,
       fuel: 'Diesel',
+      mileage: 13, // 13 km / Liter
       dailyRate: 4800,
       status: 'available',
       image: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&w=800&q=80',
@@ -56,6 +70,7 @@ const INITIAL_DATA = {
       licensePlate: 'DL-01-CC-9999',
       seats: 7,
       fuel: 'Diesel',
+      mileage: 10, // 10 km / Liter
       dailyRate: 6500,
       status: 'available',
       image: 'https://images.unsplash.com/photo-1606664515524-ed2f786a0bd6?auto=format&fit=crop&w=800&q=80',
@@ -70,6 +85,7 @@ const INITIAL_DATA = {
       licensePlate: 'TN-09-AX-6300',
       seats: 5,
       fuel: 'Petrol',
+      mileage: 15, // 15 km / Liter
       dailyRate: 2800,
       status: 'maintenance',
       image: 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80',
@@ -84,6 +100,7 @@ const INITIAL_DATA = {
       licensePlate: 'MH-02-EE-7777',
       seats: 5,
       fuel: 'Diesel',
+      mileage: 14, // 14 km / Liter
       dailyRate: 9500,
       status: 'rented',
       image: 'https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=800&q=80',
@@ -101,9 +118,18 @@ const INITIAL_DATA = {
       startDate: '2026-09-20',
       endDate: '2026-09-25',
       days: 5,
-      totalPrice: 57500,
-      status: 'approved', // pending, approved, in-progress, completed, cancelled
+      dailyRate: 11500,
+      baseCarFee: 57500, // 11,500 * 5
+      estimatedKm: 450,
+      fuelType: 'Petrol',
+      mileage: 11,
+      fuelUnitPrice: 102,
+      fuelCost: 4173, // (450/11)*102
       driverAssigned: 'Suresh Yadav (DRV-04)',
+      driverFeePerDay: 600,
+      driverCost: 3000, // 600 * 5
+      totalPrice: 64673, // 57500 + 4173 + 3000
+      status: 'approved',
       paymentStatus: 'Paid'
     },
     {
@@ -115,9 +141,18 @@ const INITIAL_DATA = {
       startDate: '2026-09-22',
       endDate: '2026-09-26',
       days: 4,
-      totalPrice: 38000,
-      status: 'in-progress',
+      dailyRate: 9500,
+      baseCarFee: 38000,
+      estimatedKm: 350,
+      fuelType: 'Diesel',
+      mileage: 14,
+      fuelUnitPrice: 90,
+      fuelCost: 2250, // (350/14)*90
       driverAssigned: 'Self-Drive',
+      driverFeePerDay: 0,
+      driverCost: 0,
+      totalPrice: 40250, // 38000 + 2250 + 0
+      status: 'in-progress',
       paymentStatus: 'Paid'
     },
     {
@@ -129,9 +164,18 @@ const INITIAL_DATA = {
       startDate: '2026-09-28',
       endDate: '2026-10-02',
       days: 4,
-      totalPrice: 14000,
+      dailyRate: 3500,
+      baseCarFee: 14000,
+      estimatedKm: 300,
+      fuelType: 'Electric',
+      mileage: 8,
+      fuelUnitPrice: 15,
+      fuelCost: 563, // (300/8)*15
+      driverAssigned: 'Ramesh Singh (DRV-01)',
+      driverFeePerDay: 600,
+      driverCost: 2400,
+      totalPrice: 16963, // 14000 + 563 + 2400
       status: 'pending',
-      driverAssigned: 'Pending Assignment',
       paymentStatus: 'Advance Paid'
     },
     {
@@ -143,9 +187,18 @@ const INITIAL_DATA = {
       startDate: '2026-10-05',
       endDate: '2026-10-10',
       days: 5,
-      totalPrice: 24000,
-      status: 'pending',
+      dailyRate: 4800,
+      baseCarFee: 24000,
+      estimatedKm: 500,
+      fuelType: 'Diesel',
+      mileage: 13,
+      fuelUnitPrice: 90,
+      fuelCost: 3462, // (500/13)*90
       driverAssigned: 'Ramesh Singh (DRV-01)',
+      driverFeePerDay: 600,
+      driverCost: 3000,
+      totalPrice: 30462,
+      status: 'pending',
       paymentStatus: 'Pending'
     },
     {
@@ -157,9 +210,18 @@ const INITIAL_DATA = {
       startDate: '2026-09-15',
       endDate: '2026-09-18',
       days: 3,
-      totalPrice: 19500,
-      status: 'completed',
+      dailyRate: 6500,
+      baseCarFee: 19500,
+      estimatedKm: 400,
+      fuelType: 'Diesel',
+      mileage: 10,
+      fuelUnitPrice: 90,
+      fuelCost: 3600, // (400/10)*90
       driverAssigned: 'Self-Drive',
+      driverFeePerDay: 0,
+      driverCost: 0,
+      totalPrice: 23100,
+      status: 'completed',
       paymentStatus: 'Paid'
     }
   ],
@@ -215,7 +277,7 @@ const INITIAL_DATA = {
       licenseNo: 'CDL-MH-883910',
       experience: '7 Years',
       rating: 4.9,
-      status: 'active', // active, on-trip, off-duty
+      status: 'active',
       assignedVehicle: 'Mahindra XUV700 AX7L'
     },
     {
@@ -257,8 +319,8 @@ const INITIAL_DATA = {
       carName: 'BMW M340i xDrive',
       rating: 5,
       date: '2026-09-18',
-      comment: 'The BMW M340i was delivered in mint condition! Excellent driving experience on Mumbai-Pune expressway with driver Suresh.',
-      managerResponse: 'Dhanyavaad Rajesh ji! We are delighted you enjoyed the expressway performance.'
+      comment: 'The BMW M340i was delivered in mint condition! Excellent driving experience on Mumbai-Pune expressway with driver Suresh. Clear fuel & driver billing.',
+      managerResponse: 'Dhanyavaad Rajesh ji! We are delighted you enjoyed the transparent pricing breakdown.'
     },
     {
       id: 'FBD-502',
@@ -266,7 +328,7 @@ const INITIAL_DATA = {
       carName: 'Toyota Fortuner Legender',
       rating: 5,
       date: '2026-09-19',
-      comment: 'Fortuner Legender made our road trip to Goa comfortable and effortless. Smooth key handover.',
+      comment: 'Fortuner Legender made our road trip to Goa comfortable and effortless. Transparent fuel cost calculation.',
       managerResponse: ''
     },
     {
@@ -275,8 +337,8 @@ const INITIAL_DATA = {
       carName: 'Tata Nexon EV Empowered+',
       rating: 4,
       date: '2026-09-10',
-      comment: 'Great EV experience in Bengaluru city traffic! 100% charged battery. Prompt service.',
-      managerResponse: 'Thank you Ananya! We credited ₹500 cashback to your CAS wallet for your next drive.'
+      comment: 'Great EV experience in Bengaluru city traffic! EV charging cost calculation is super fair.',
+      managerResponse: 'Thank you Ananya! We credited ₹500 cashback to your CarEase wallet.'
     }
   ]
 };
@@ -288,8 +350,8 @@ class AppStore {
   }
 
   initStore() {
-    // Reset localstorage to force initial Indian data update if previously seeded
-    const localData = localStorage.getItem('cas_manager_state_inr_v2');
+    // Reset localstorage to force initial itemized pricing schema
+    const localData = localStorage.getItem('carease_manager_state_itemized_v3');
     if (localData) {
       try {
         this.state = JSON.parse(localData);
@@ -304,7 +366,7 @@ class AppStore {
   }
 
   save() {
-    localStorage.setItem('cas_manager_state_inr_v2', JSON.stringify(this.state));
+    localStorage.setItem('carease_manager_state_itemized_v3', JSON.stringify(this.state));
   }
 
   get(key) {
@@ -325,7 +387,7 @@ function formatINR(amount) {
     style: 'currency',
     currency: 'INR',
     maximumFractionDigits: 0
-  }).format(amount);
+  }).format(amount || 0);
 }
 
 // Navigation Controller
@@ -336,9 +398,9 @@ function initNavigation() {
   const pageSubtitle = document.getElementById('pageSubtitle');
 
   const titles = {
-    'dashboard': { title: 'Manager Dashboard', sub: 'Overview of system performance, key metrics & fleet activity (India)' },
-    'cars': { title: 'Manage Cars & Fleet', sub: 'Control vehicle availability, daily rental rates (₹), types and inventory' },
-    'reservations': { title: 'Manage Reservations', sub: 'Review, approve, modify or cancel customer bookings' },
+    'dashboard': { title: 'Manager Dashboard', sub: 'Overview of system performance, key metrics & fleet activity (CarEase India)' },
+    'cars': { title: 'Manage Cars & Fleet', sub: 'Control vehicle availability, rates, fuel mileage (km/L) and inventory' },
+    'reservations': { title: 'Manage Reservations', sub: 'Review, approve, modify or cancel customer bookings with itemized pricing' },
     'customers-drivers': { title: 'Customers & Drivers', sub: 'Manage customer accounts, membership tiers and assigned drivers' },
     'feedback': { title: 'Feedback & Ratings', sub: 'Customer reviews, ratings breakdown, and response actions' },
     'reports': { title: 'Reports & Analytics', sub: 'Detailed system statistics, booking trends, and CSV export' }
@@ -467,7 +529,12 @@ function renderDashboard() {
       <td>${r.customerName}</td>
       <td>${r.carName}</td>
       <td>${r.startDate} to ${r.endDate}</td>
-      <td><strong style="color: var(--accent-emerald);">${formatINR(r.totalPrice)}</strong></td>
+      <td>
+        <strong style="color: var(--accent-emerald);">${formatINR(r.totalPrice)}</strong>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">
+          Car: ${formatINR(r.baseCarFee)} | Fuel: ${formatINR(r.fuelCost)} | Driver: ${formatINR(r.driverCost)}
+        </div>
+      </td>
       <td><span class="status-badge ${r.status}">${r.status}</span></td>
       <td>
         <button class="btn btn-secondary btn-sm" onclick="switchView('reservations')">
@@ -511,6 +578,7 @@ function renderCars() {
   filtered.forEach(c => {
     const card = document.createElement('div');
     card.className = 'car-card';
+    const mileageUnit = c.fuel === 'Electric' ? 'km/kWh' : 'km/L';
     card.innerHTML = `
       <div class="car-image-container">
         <img src="${c.image}" alt="${c.name}" class="car-image" onerror="this.src='https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80'">
@@ -524,6 +592,7 @@ function renderCars() {
         <div class="car-specs">
           <div class="car-spec-item"><i class="fa-solid fa-user-group"></i> ${c.seats} Seats</div>
           <div class="car-spec-item"><i class="fa-solid fa-gas-pump"></i> ${c.fuel}</div>
+          <div class="car-spec-item" style="color: var(--accent-amber);"><i class="fa-solid fa-gauge-high"></i> ${c.mileage} ${mileageUnit}</div>
         </div>
 
         <div class="car-card-footer">
@@ -557,6 +626,7 @@ function openAddCarModal() {
   document.getElementById('carFormPlate').value = '';
   document.getElementById('carFormRate').value = '3500';
   document.getElementById('carFormFuel').value = 'Petrol';
+  document.getElementById('carFormMileage').value = '14';
   document.getElementById('carFormSeats').value = '5';
   document.getElementById('carFormStatus').value = 'available';
   document.getElementById('carFormImage').value = 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80';
@@ -578,6 +648,7 @@ function openEditCarModal(carId) {
   document.getElementById('carFormPlate').value = car.licensePlate;
   document.getElementById('carFormRate').value = car.dailyRate;
   document.getElementById('carFormFuel').value = car.fuel;
+  document.getElementById('carFormMileage').value = car.mileage || 12;
   document.getElementById('carFormSeats').value = car.seats;
   document.getElementById('carFormStatus').value = car.status;
   document.getElementById('carFormImage').value = car.image;
@@ -599,6 +670,7 @@ function handleSaveCar(e) {
   const licensePlate = document.getElementById('carFormPlate').value;
   const dailyRate = parseFloat(document.getElementById('carFormRate').value);
   const fuel = document.getElementById('carFormFuel').value;
+  const mileage = parseFloat(document.getElementById('carFormMileage').value);
   const seats = parseInt(document.getElementById('carFormSeats').value);
   const status = document.getElementById('carFormStatus').value;
   const image = document.getElementById('carFormImage').value;
@@ -606,11 +678,11 @@ function handleSaveCar(e) {
   let cars = store.get('cars');
 
   if (id) {
-    cars = cars.map(c => c.id === id ? { ...c, name, brand, type, year, licensePlate, dailyRate, fuel, seats, status, image } : c);
+    cars = cars.map(c => c.id === id ? { ...c, name, brand, type, year, licensePlate, dailyRate, fuel, mileage, seats, status, image } : c);
     showToast(`Vehicle ${name} updated successfully!`, 'success');
   } else {
     const newId = 'CAR-' + Math.floor(100 + Math.random() * 900);
-    cars.push({ id: newId, name, brand, type, year, licensePlate, dailyRate, fuel, seats, status, image, features: ['Air Conditioning', 'GPS Navigation'] });
+    cars.push({ id: newId, name, brand, type, year, licensePlate, dailyRate, fuel, mileage, seats, status, image, features: ['Air Conditioning', 'GPS Navigation'] });
     showToast(`New Vehicle ${name} added to inventory!`, 'success');
   }
 
@@ -678,7 +750,14 @@ function renderReservations() {
       </td>
       <td>${r.carName}</td>
       <td>${r.startDate} to ${r.endDate} (${r.days}d)</td>
-      <td><strong style="color: var(--accent-emerald);">${formatINR(r.totalPrice)}</strong></td>
+      <td>
+        <strong style="color: var(--accent-emerald); font-size: 0.95rem;">${formatINR(r.totalPrice)}</strong>
+        <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 2px;">
+          <span>Car: ${formatINR(r.baseCarFee)}</span> • 
+          <span style="color: var(--accent-amber);">Fuel: ${formatINR(r.fuelCost)}</span> • 
+          <span style="color: var(--accent-cyan);">Driver: ${formatINR(r.driverCost)}</span>
+        </div>
+      </td>
       <td><span class="tag">${r.driverAssigned}</span></td>
       <td><span class="status-badge ${r.status}">${r.status}</span></td>
       <td>
@@ -693,8 +772,8 @@ function renderReservations() {
               <i class="fa-solid fa-xmark"></i> Cancel
             </button>
           ` : ''}
-          <button class="btn btn-secondary btn-sm" onclick="viewReservationDetails('${r.id}')" title="View Details">
-            <i class="fa-solid fa-eye"></i>
+          <button class="btn btn-secondary btn-sm" onclick="viewReservationDetails('${r.id}')" title="View Itemized Breakdown">
+            <i class="fa-solid fa-receipt"></i> Details
           </button>
         </div>
       </td>
@@ -722,22 +801,72 @@ function viewReservationDetails(resId) {
   const r = reservations.find(item => item.id === resId);
   if (!r) return;
 
+  const fuelUnit = r.fuelType === 'Electric' ? 'kWh' : 'Liters';
+  const fuelRateLabel = r.fuelType === 'Electric' ? '₹15 / kWh' : `₹${r.fuelUnitPrice} / Liter`;
+  const mileageUnit = r.fuelType === 'Electric' ? 'km/kWh' : 'km/L';
+  const fuelEstUnits = (r.estimatedKm / r.mileage).toFixed(1);
+
   const content = document.getElementById('resDetailsContent');
   content.innerHTML = `
-    <div style="display: flex; flex-direction: column; gap: 14px;">
-      <div style="display: flex; justify-content: space-between; align-items: center;">
-        <h4 style="font-size: 1.2rem; font-weight: 800;">Booking ID: ${r.id}</h4>
+    <div style="display: flex; flex-direction: column; gap: 16px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 12px;">
+        <div>
+          <h4 style="font-size: 1.25rem; font-weight: 800;">Booking ID: ${r.id}</h4>
+          <div style="font-size: 0.85rem; color: var(--text-muted);">${r.customerName} (${r.customerEmail})</div>
+        </div>
         <span class="status-badge ${r.status}">${r.status}</span>
       </div>
-      <div class="form-grid">
-        <div><strong>Customer Name:</strong> ${r.customerName}</div>
-        <div><strong>Customer Email:</strong> ${r.customerEmail}</div>
-        <div><strong>Vehicle Rented:</strong> ${r.carName}</div>
-        <div><strong>Total Cost:</strong> ${formatINR(r.totalPrice)}</div>
+
+      <!-- Itemized Price Breakdown Table -->
+      <div style="background: rgba(0,0,0,0.25); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
+        <h5 style="font-size: 0.9rem; font-weight: 700; color: var(--accent-cyan); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 12px;">
+          <i class="fa-solid fa-receipt"></i> Itemized Price Calculation Breakdown
+        </h5>
+
+        <table style="width: 100%; font-size: 0.88rem; border-collapse: collapse;">
+          <tbody>
+            <tr style="border-bottom: 1px dashed var(--border-color);">
+              <td style="padding: 10px 0; color: var(--text-muted);">
+                <strong>1. Base Car Rental Fee</strong><br>
+                <span style="font-size: 0.78rem;">${r.carName} @ ${formatINR(r.dailyRate)} × ${r.days} Days</span>
+              </td>
+              <td style="padding: 10px 0; text-align: right; font-weight: 700;">${formatINR(r.baseCarFee)}</td>
+            </tr>
+
+            <tr style="border-bottom: 1px dashed var(--border-color);">
+              <td style="padding: 10px 0; color: var(--text-muted);">
+                <strong>2. Estimated Fuel / Energy Cost</strong><br>
+                <span style="font-size: 0.78rem;">Est. Distance: ${r.estimatedKm} km | Mileage: ${r.mileage} ${mileageUnit} | Rate: ${fuelRateLabel}</span><br>
+                <span style="font-size: 0.75rem; color: var(--accent-amber);">(${fuelEstUnits} ${fuelUnit} fuel estimated)</span>
+              </td>
+              <td style="padding: 10px 0; text-align: right; font-weight: 700; color: var(--accent-amber);">${formatINR(r.fuelCost)}</td>
+            </tr>
+
+            <tr style="border-bottom: 1px dashed var(--border-color);">
+              <td style="padding: 10px 0; color: var(--text-muted);">
+                <strong>3. Commercial Driver Allowance</strong><br>
+                <span style="font-size: 0.78rem;">Assigned: ${r.driverAssigned} (${r.driverCost > 0 ? `${formatINR(r.driverFeePerDay)} × ${r.days} Days` : 'Self-Drive No Charge'})</span>
+              </td>
+              <td style="padding: 10px 0; text-align: right; font-weight: 700; color: var(--accent-cyan);">${formatINR(r.driverCost)}</td>
+            </tr>
+
+            <tr>
+              <td style="padding: 14px 0 4px 0; font-size: 1.05rem; font-weight: 800; color: var(--text-main);">
+                Grand Total Amount Payable
+              </td>
+              <td style="padding: 14px 0 4px 0; text-align: right; font-size: 1.35rem; font-weight: 800; color: var(--accent-emerald);">
+                ${formatINR(r.totalPrice)}
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="form-grid" style="font-size: 0.85rem; padding: 4px 8px;">
         <div><strong>Start Date:</strong> ${r.startDate}</div>
         <div><strong>End Date:</strong> ${r.endDate} (${r.days} Days)</div>
-        <div><strong>Assigned Driver:</strong> ${r.driverAssigned}</div>
-        <div><strong>Payment Status:</strong> <span class="tag" style="color: var(--accent-emerald);">${r.paymentStatus}</span></div>
+        <div><strong>Payment Status:</strong> <span class="tag" style="color: var(--accent-emerald); font-weight: 700;">${r.paymentStatus}</span></div>
+        <div><strong>Fuel Type:</strong> ${r.fuelType}</div>
       </div>
     </div>
   `;
@@ -1047,10 +1176,10 @@ function renderReportsCharts() {
 
 function exportReportCSV() {
   const reservations = store.get('reservations');
-  let csvContent = 'data:text/csv;charset=utf-8,ID,Customer,Car,Start Date,End Date,Days,Total Price (INR),Status\n';
+  let csvContent = 'data:text/csv;charset=utf-8,ID,Customer,Car,Start Date,End Date,Days,Base Fee (INR),Fuel Cost (INR),Driver Cost (INR),Total Price (INR),Status\n';
   
   reservations.forEach(r => {
-    csvContent += `${r.id},"${r.customerName}","${r.carName}",${r.startDate},${r.endDate},${r.days},${r.totalPrice},${r.status}\n`;
+    csvContent += `${r.id},"${r.customerName}","${r.carName}",${r.startDate},${r.endDate},${r.days},${r.baseCarFee},${r.fuelCost},${r.driverCost},${r.totalPrice},${r.status}\n`;
   });
 
   const encodedUri = encodeURI(csvContent);
@@ -1061,7 +1190,7 @@ function exportReportCSV() {
   link.click();
   document.body.removeChild(link);
 
-  showToast('Indian Market CSV Report Exported Successfully!', 'success');
+  showToast('Itemized Report Exported Successfully!', 'success');
 }
 
 // Global View Switcher Helper
