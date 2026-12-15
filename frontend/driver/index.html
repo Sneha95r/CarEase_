@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarEase | Driver Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/manager/styles.css">
+  <link rel="stylesheet" href="/shared/workflow.css">
+</head>
+
+<body>
+  <div id="app">
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <i class="fa-solid fa-id-card-clip"></i>
+        </div>
+        <div class="sidebar-title">
+          <span class="brand-name">CarEase</span>
+          <span class="portal-type">Driver Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="nav-section-label">Dispatch & Trips</div>
+        <div class="nav-item active" data-view="trip-requests">
+          <i class="fa-solid fa-bell-concierge nav-icon"></i>
+          <span>New Trip Requests</span>
+          <span class="badge-pill warning" id="driverRequestsBadge">0</span>
+        </div>
+        <div class="nav-item" data-view="trips">
+          <i class="fa-solid fa-route nav-icon"></i>
+          <span>My Trips</span>
+          <span class="badge-pill" id="driverActiveBadge">0</span>
+        </div>
+        <div class="nav-item" data-view="vehicle">
+          <i class="fa-solid fa-car-side nav-icon"></i>
+          <span>Assigned Vehicle</span>
+        </div>
+        <div class="nav-item" data-view="earnings">
+          <i class="fa-solid fa-indian-rupee-sign nav-icon"></i>
+          <span>Earnings Summary</span>
+        </div>
+
+        <div class="nav-section-label">Account</div>
+        <div class="nav-item" data-view="profile">
+          <i class="fa-solid fa-user-circle nav-icon"></i>
+          <span>Driver Profile</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-card">
+          <div class="avatar" id="driverAvatar">SY</div>
+          <div class="user-info">
+            <div class="user-name" id="driverName">Driver</div>
+            <div class="user-role" id="driverDutyLabel">Commercial Driver</div>
+          </div>
+          <button class="btn-logout" id="btnLogout" title="Log Out">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <main class="main-wrapper">
+      <header class="top-navbar">
+        <div class="page-header-title">
+          <h2 id="pageTitle">New Trip Requests</h2>
+          <p id="pageSubtitle">Review incoming assignment requests, inspect proposed fees & accept or decline</p>
+        </div>
+        <div class="top-navbar-actions">
+          <button class="btn btn-secondary btn-sm" id="toggleDutyBtn" onclick="toggleMyDuty()">
+            <i class="fa-solid fa-circle-dot"></i> <span id="dutyBtnText">Toggle Duty</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <!-- SECTION 0: NEW TRIP REQUESTS -->
+        <section class="view-section active" id="trip-requestsView">
+          <div class="kpi-grid" style="margin-bottom:24px;">
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpiPendingRequests">0</div>
+              <div class="kpi-label">Pending Assignment Requests</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpiUpcomingTripsTop">0</div>
+              <div class="kpi-label">Upcoming Accepted Trips</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpiAgreedUpcoming">₹0</div>
+              <div class="kpi-label">Agreed Upcoming Fee</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpiLifetimeTop">₹0</div>
+              <div class="kpi-label">Total Driver Earnings</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:24px;">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-bell-concierge"></i> Incoming Trip Assignment Requests</div>
+              <button class="btn btn-secondary btn-sm" onclick="refreshDriverData()">
+                <i class="fa-solid fa-rotate"></i> Refresh
+              </button>
+            </div>
+            <div id="pendingRequestsContainer" class="request-cards-grid"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Past Assignment Responses</div>
+            </div>
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Assignment ID</th>
+                    <th>Booking ID</th>
+                    <th>Vehicle</th>
+                    <th>Schedule</th>
+                    <th>Proposed Fee</th>
+                    <th>Status</th>
+                    <th>Note / Reason</th>
+                  </tr>
+                </thead>
+                <tbody id="assignmentHistoryBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 1: MY TRIPS -->
+        <section class="view-section" id="tripsView">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-indigo"><i class="fa-solid fa-calendar-day"></i></div>
+                <span class="kpi-trend neutral">Assigned / Accepted</span>
+              </div>
+              <div class="kpi-value" id="kpiUpcomingTrips">0</div>
+              <div class="kpi-label">Upcoming Trips</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-amber"><i class="fa-solid fa-location-arrow"></i></div>
+                <span class="kpi-trend up">Live</span>
+              </div>
+              <div class="kpi-value" id="kpiActiveTrips">0</div>
+              <div class="kpi-label">Active Trips</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-emerald"><i class="fa-solid fa-flag-checkered"></i></div>
+                <span class="kpi-trend up">History</span>
+              </div>
+              <div class="kpi-value" id="kpiCompletedTrips">0</div>
+              <div class="kpi-label">Completed Trips</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-cyan"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <span class="kpi-trend up">Rating ★ <span id="kpiDriverRating">4.9</span></span>
+              </div>
+              <div class="kpi-value" id="kpiEarnings">₹0</div>
+              <div class="kpi-label">Total Earnings (INR)</div>
+            </div>
+          </div>
+
+          <div class="tabs-nav" id="tripTabs">
+            <button class="tab-btn active" onclick="filterTrips('all', this)">All Trips</button>
+            <button class="tab-btn" onclick="filterTrips('upcoming', this)">Upcoming</button>
+            <button class="tab-btn" onclick="filterTrips('active', this)">Active</button>
+            <button class="tab-btn" onclick="filterTrips('completed', this)">Completed</button>
+            <button class="tab-btn" onclick="filterTrips('cancelled', this)">Cancelled</button>
+          </div>
+
+          <div class="card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Trip & Booking</th>
+                    <th>Vehicle</th>
+                    <th>Customer Contact</th>
+                    <th>Pickup & Drop-Off</th>
+                    <th>Schedule</th>
+                    <th>Driver Fee</th>
+                    <th>Trip Status</th>
+                    <th>Update Status</th>
+                  </tr>
+                </thead>
+                <tbody id="driverTripsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: ASSIGNED VEHICLE -->
+        <section class="view-section" id="vehicleView">
+          <div class="card" id="assignedVehicleCard"></div>
+        </section>
+
+        <!-- SECTION 3: EARNINGS SUMMARY -->
+        <section class="view-section" id="earningsView">
+          <div class="kpi-grid" style="margin-bottom:24px;">
+            <div class="kpi-card">
+              <div class="kpi-value" id="earnTotalLifetime">₹0</div>
+              <div class="kpi-label">Lifetime Driver Earnings</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="earnTripsRevenue">₹0</div>
+              <div class="kpi-label">Paid Trip Fees</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="earnPendingPayout">₹0</div>
+              <div class="kpi-label">Agreed Upcoming Fee</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-wallet"></i> Driver Fee & Earnings Ledger (INR)</div>
+            </div>
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Fee Code</th>
+                    <th>Booking ID</th>
+                    <th>Fee Type</th>
+                    <th>Breakdown</th>
+                    <th>Final Fee (INR)</th>
+                    <th>Fee Status</th>
+                  </tr>
+                </thead>
+                <tbody id="earningsLedgerBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: DRIVER PROFILE -->
+        <section class="view-section" id="profileView">
+          <div class="card" id="driverProfileCard"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- DECLINE ASSIGNMENT MODAL -->
+  <div class="modal-overlay" id="declineModal">
+    <div class="modal-content" style="max-width:460px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-ban" style="color:var(--accent-rose);"></i> Decline Assignment Request</h3>
+        <span class="close-modal" onclick="closeDeclineModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="declineAsgId">
+        <p style="font-size:0.88rem;color:var(--text-muted);margin-bottom:14px;">
+          Declining this assignment will release your availability and allow the manager to assign another driver.
+        </p>
+        <label class="form-label" for="declineReasonInput">Reason (Optional)</label>
+        <input type="text" id="declineReasonInput" class="form-control" style="padding-left:14px;" placeholder="e.g. Personal commitment, out of city...">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeDeclineModal()">Back</button>
+        <button type="button" class="btn btn-danger" onclick="confirmDeclineAssignment()">
+          <i class="fa-solid fa-xmark"></i> Confirm Decline
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/shared/api.js"></script>
+  <script src="/driver/driver-app.js"></script>
+</body>
+
+</html>

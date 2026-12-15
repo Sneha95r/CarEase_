@@ -90,6 +90,23 @@ button { cursor: pointer; border: none; outline: none; background: none; }
   width: 100%;
 }
 
+.btn-logout {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--accent-rose);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.btn-logout:hover {
+  background: var(--accent-rose);
+  color: #fff;
 }
 
 .login-header h1 {

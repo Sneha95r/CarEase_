@@ -15,7 +15,8 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <!-- Customer Stylesheet -->
-  <link rel="stylesheet" href="customer-styles.css">
+  <link rel="stylesheet" href="/customer/customer-styles.css">
+  <link rel="stylesheet" href="/shared/workflow.css">
 </head>
 <body>
 
@@ -66,10 +67,12 @@
         <div class="user-profile-card">
           <div class="avatar" id="sidebarAvatar">SS</div>
           <div class="user-info">
-            <div class="user-name" id="sidebarUserName">Satarupa Sarkar</div>
-            <div class="user-role">Gold Member</div>
+            <div class="user-name" id="sidebarUserName">Customer</div>
+            <div class="user-role" id="sidebarMemberRole">Member</div>
           </div>
-          <!-- logout button removed -->
+          <button class="btn-logout" id="btnLogout" title="Log Out">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
         </div>
       </div>
     </aside>
@@ -124,7 +127,7 @@
                 <div class="hero-stat-label">Vehicle Types</div>
               </div>
               <div class="hero-stat">
-                <div class="hero-stat-val">₹2.8K</div>
+                <div class="hero-stat-val">₹1.4K</div>
                 <div class="hero-stat-label">Starting Rate/Day</div>
               </div>
             </div>
@@ -140,9 +143,12 @@
 
               <select id="carTypeFilter" class="form-control filter-select">
                 <option value="all">All Vehicle Types</option>
-                <option value="SUV">SUV</option>
-                <option value="Luxury EV">Luxury EV</option>
+                <option value="Hatchback">Hatchback</option>
                 <option value="Sedan">Sedan</option>
+                <option value="Premium Sedan">Premium Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="MUV">MUV</option>
+                <option value="Luxury EV">Luxury EV</option>
                 <option value="Luxury SUV">Luxury SUV</option>
               </select>
 
@@ -151,6 +157,8 @@
                 <option value="Electric">Electric</option>
                 <option value="Petrol">Petrol</option>
                 <option value="Diesel">Diesel</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="CNG">CNG</option>
               </select>
 
               <select id="priceFilter" class="form-control filter-select">
@@ -197,11 +205,13 @@
           <!-- Tabs -->
           <div class="tabs-nav" id="resTabs">
             <button class="tab-btn active" data-tab="all" onclick="filterMyReservations('all', this)">All Bookings</button>
-            <button class="tab-btn" data-tab="pending" onclick="filterMyReservations('pending', this)">Pending</button>
-            <button class="tab-btn" data-tab="approved" onclick="filterMyReservations('approved', this)">Approved</button>
-            <button class="tab-btn" data-tab="in-progress" onclick="filterMyReservations('in-progress', this)">Active</button>
-            <button class="tab-btn" data-tab="completed" onclick="filterMyReservations('completed', this)">Completed</button>
-            <button class="tab-btn" data-tab="cancelled" onclick="filterMyReservations('cancelled', this)">Cancelled</button>
+            <button class="tab-btn" data-tab="REQUESTED" onclick="filterMyReservations('REQUESTED', this)">Requested</button>
+            <button class="tab-btn" data-tab="DRIVER_SEARCHING" onclick="filterMyReservations('DRIVER_SEARCHING', this)">Driver Searching</button>
+            <button class="tab-btn" data-tab="DRIVER_REQUESTED" onclick="filterMyReservations('DRIVER_REQUESTED', this)">Driver Requested</button>
+            <button class="tab-btn" data-tab="CONFIRMED" onclick="filterMyReservations('CONFIRMED', this)">Confirmed</button>
+            <button class="tab-btn" data-tab="ACTIVE" onclick="filterMyReservations('ACTIVE', this)">Active</button>
+            <button class="tab-btn" data-tab="COMPLETED" onclick="filterMyReservations('COMPLETED', this)">Completed</button>
+            <button class="tab-btn" data-tab="CANCELLED" onclick="filterMyReservations('CANCELLED', this)">Rejected / Cancelled</button>
           </div>
 
           <div class="reservations-list" id="reservationsList">
@@ -281,12 +291,14 @@
                   <button class="btn btn-secondary btn-sm" id="editProfileBtn"><i class="fa-solid fa-pen"></i> Edit</button>
                 </div>
                 <div class="detail-rows" id="profileDetailRows">
-                  <div class="detail-row"><span class="detail-label">Full Name</span><span class="detail-val" id="dName">Satarupa Sarkar</span></div>
-                  <div class="detail-row"><span class="detail-label">Email</span><span class="detail-val" id="dEmail">satarupa.sarkar@carease.in</span></div>
-                  <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-val" id="dPhone">+91 98300 77888</span></div>
-                  <div class="detail-row"><span class="detail-label">License No.</span><span class="detail-val" id="dLicense">WB-0120210077888</span></div>
+                  <div class="detail-row"><span class="detail-label">Full Name</span><span class="detail-val" id="dName">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Email</span><span class="detail-val" id="dEmail">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-val" id="dPhone">—</span></div>
+                  <div class="detail-row"><span class="detail-label">City</span><span class="detail-val" id="dCity">—</span></div>
+                  <div class="detail-row"><span class="detail-label">Address</span><span class="detail-val" id="dAddress">—</span></div>
+                  <div class="detail-row"><span class="detail-label">License No.</span><span class="detail-val" id="dLicense">—</span></div>
                   <div class="detail-row"><span class="detail-label">Membership</span><span class="detail-val"><span class="status-badge approved" id="dMembership">Gold</span></span></div>
-                  <div class="detail-row"><span class="detail-label">Member Since</span><span class="detail-val" id="dSince">January 2024</span></div>
+                  <div class="detail-row"><span class="detail-label">Member Since</span><span class="detail-val" id="dSince">—</span></div>
                 </div>
               </div>
 
@@ -327,61 +339,85 @@
 
           <div class="form-grid">
             <div class="form-group">
-              <label class="form-label" for="resStartDate">Pick-Up Date</label>
+              <label class="form-label" for="resStartDate">Pick-Up Date & Time</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-calendar input-icon"></i>
-                <input type="date" id="resStartDate" class="form-control" required>
+                <input type="datetime-local" id="resStartDate" class="form-control" required>
               </div>
             </div>
             <div class="form-group">
-              <label class="form-label" for="resEndDate">Drop-Off Date</label>
+              <label class="form-label" for="resEndDate">Drop-Off Date & Time</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-calendar-check input-icon"></i>
-                <input type="date" id="resEndDate" class="form-control" required>
+                <input type="datetime-local" id="resEndDate" class="form-control" required>
               </div>
             </div>
 
-            <div class="form-group form-grid-full">
-              <label class="form-label" for="resDriver">Driver Option</label>
+            <div class="form-group">
+              <label class="form-label" for="resDriver">Driver Requirement</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-steering-wheel input-icon"></i>
                 <select id="resDriver" class="form-control">
                   <option value="Self-Drive">Self-Drive (I'll drive myself)</option>
-                  <option value="Assigned Driver">Assign a CarEase Driver (+₹500/day)</option>
+                  <option value="Assigned Driver">Driver-Assisted (+₹1,200/day Driver Fee)</option>
                 </select>
               </div>
             </div>
 
-            <div class="form-group form-grid-full">
+            <div class="form-group">
+              <label class="form-label" for="resCustPhone">Contact Phone (+91)</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-phone input-icon"></i>
+                <input type="text" id="resCustPhone" class="form-control" placeholder="+91 98300 77888" required>
+              </div>
+            </div>
+
+            <div class="form-group">
               <label class="form-label" for="resPickupLoc">Pick-Up Location</label>
               <div class="input-wrapper">
                 <i class="fa-solid fa-location-dot input-icon"></i>
-                <input type="text" id="resPickupLoc" class="form-control" placeholder="e.g. MG Road, Bengaluru" required>
+                <input type="text" id="resPickupLoc" class="form-control" placeholder="e.g. Salt Lake Sector V, Kolkata" required>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="resDropoffLoc">Drop-Off Location</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-flag-checkered input-icon"></i>
+                <input type="text" id="resDropoffLoc" class="form-control" placeholder="e.g. Netaji Subhas Airport, Kolkata" required>
               </div>
             </div>
 
             <div class="form-group form-grid-full">
-              <label class="form-label" for="resNotes">Special Requests (Optional)</label>
-              <textarea id="resNotes" class="form-control" rows="2" placeholder="Child seat, extra insurance, specific fuel requirement..." style="padding-left:16px; resize:vertical;"></textarea>
+              <label class="form-label" for="resEstKm">Est. Trip Distance (km)</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-road input-icon"></i>
+                <input type="number" id="resEstKm" class="form-control" value="300" min="20" max="5000" required>
+              </div>
+            </div>
+
+            <div class="form-group form-grid-full">
+              <label class="form-label" for="resNotes">Special Instructions (Optional)</label>
+              <textarea id="resNotes" class="form-control" rows="2" placeholder="Child seat, luggage carrier, gate pickup instructions..." style="padding-left:16px; resize:vertical;"></textarea>
             </div>
           </div>
 
           <!-- Price Calculation -->
           <div class="price-calc-box" id="priceCalcBox" style="display:none;">
             <div class="price-row">
-              <span>Daily Rate</span>
-              <span id="pcDailyRate">—</span>
+              <span>Car Rental (<span id="pcDays">—</span>)</span>
+              <span id="pcBaseFee">—</span>
             </div>
             <div class="price-row" id="pcDriverRow" style="display:none;">
-              <span>Driver Charge</span>
+              <span>Driver Service Fee (₹1,200/day)</span>
               <span id="pcDriverCharge">—</span>
             </div>
             <div class="price-row">
-              <span>Duration</span>
-              <span id="pcDays">—</span>
+              <span>Other Charges</span>
+              <span id="pcOtherCharges">₹0</span>
             </div>
             <div class="price-row total">
-              <span>Estimated Total</span>
+              <span>Grand Total</span>
               <span id="pcTotal" class="price-total">—</span>
             </div>
           </div>
@@ -504,10 +540,51 @@
   </div>
 
 
+  <!-- ===== EDIT PROFILE MODAL ===== -->
+  <div class="modal-overlay" id="editProfileModal">
+    <div class="modal-content" style="max-width:520px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-user-pen"></i> Edit My Profile</h3>
+        <span class="close-modal" onclick="closeEditProfileModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      <form id="editProfileForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group form-grid-full">
+              <label class="form-label" for="editProfName">Full Name</label>
+              <input type="text" id="editProfName" class="form-control" style="padding-left:14px;" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editProfPhone">Phone</label>
+              <input type="text" id="editProfPhone" class="form-control" style="padding-left:14px;" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="editProfCity">City</label>
+              <input type="text" id="editProfCity" class="form-control" style="padding-left:14px;" required>
+            </div>
+            <div class="form-group form-grid-full">
+              <label class="form-label" for="editProfLicense">Driving License No.</label>
+              <input type="text" id="editProfLicense" class="form-control" style="padding-left:14px;">
+            </div>
+            <div class="form-group form-grid-full">
+              <label class="form-label" for="editProfAddress">Address</label>
+              <input type="text" id="editProfAddress" class="form-control" style="padding-left:14px;">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeEditProfileModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-floppy-disk"></i> Save Changes</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- TOAST CONTAINER -->
   <div class="toast-container" id="toastContainer"></div>
 
   <!-- Customer App Script -->
-  <script src="customer-app.js"></script>
+  <script src="/shared/api.js"></script>
+  <script src="/customer/customer-app.js"></script>
 </body>
 </html>
