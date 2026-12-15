@@ -482,7 +482,7 @@ function showToast(message, type = 'success') {
   const container = document.getElementById('toastContainer');
   const toast = document.createElement('div');
   toast.className = `toast ${type}`;
-  
+
   let icon = 'fa-circle-check';
   if (type === 'danger') icon = 'fa-circle-exclamation';
   if (type === 'warning') icon = 'fa-triangle-exclamation';
@@ -520,7 +520,7 @@ function renderDashboard() {
   // Recent Bookings Table in Dashboard
   const tableBody = document.getElementById('recentBookingsTable');
   tableBody.innerHTML = '';
-  
+
   const recent = reservations.slice(0, 5);
   recent.forEach(r => {
     const tr = document.createElement('tr');
@@ -561,9 +561,9 @@ function renderCars() {
   const filtered = cars.filter(c => {
     const matchesType = typeFilter === 'all' || c.type === typeFilter;
     const matchesStatus = statusFilter === 'all' || c.status === statusFilter;
-    const matchesSearch = c.name.toLowerCase().includes(searchQuery) || 
-                          c.brand.toLowerCase().includes(searchQuery) ||
-                          c.licensePlate.toLowerCase().includes(searchQuery);
+    const matchesSearch = c.name.toLowerCase().includes(searchQuery) ||
+      c.brand.toLowerCase().includes(searchQuery) ||
+      c.licensePlate.toLowerCase().includes(searchQuery);
     return matchesType && matchesStatus && matchesSearch;
   });
 
@@ -630,7 +630,7 @@ function openAddCarModal() {
   document.getElementById('carFormSeats').value = '5';
   document.getElementById('carFormStatus').value = 'available';
   document.getElementById('carFormImage').value = 'https://images.unsplash.com/photo-1549399542-7e3f8b79c341?auto=format&fit=crop&w=800&q=80';
-  
+
   document.getElementById('carModal').classList.add('active');
 }
 
@@ -730,8 +730,8 @@ function renderReservations() {
   const filtered = reservations.filter(r => {
     const matchesStatus = statusFilter === 'all' || r.status === statusFilter;
     const matchesSearch = r.id.toLowerCase().includes(searchQuery) ||
-                          r.customerName.toLowerCase().includes(searchQuery) ||
-                          r.carName.toLowerCase().includes(searchQuery);
+      r.customerName.toLowerCase().includes(searchQuery) ||
+      r.carName.toLowerCase().includes(searchQuery);
     return matchesStatus && matchesSearch;
   });
 
@@ -1177,7 +1177,7 @@ function renderReportsCharts() {
 function exportReportCSV() {
   const reservations = store.get('reservations');
   let csvContent = 'data:text/csv;charset=utf-8,ID,Customer,Car,Start Date,End Date,Days,Base Fee (INR),Fuel Cost (INR),Driver Cost (INR),Total Price (INR),Status\n';
-  
+
   reservations.forEach(r => {
     csvContent += `${r.id},"${r.customerName}","${r.carName}",${r.startDate},${r.endDate},${r.days},${r.baseCarFee},${r.fuelCost},${r.driverCost},${r.totalPrice},${r.status}\n`;
   });
@@ -1214,7 +1214,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Attach Car Modal Submit
   document.getElementById('carForm').addEventListener('submit', handleSaveCar);
-  
+
   // Attach Customer Modal Submit
   document.getElementById('custForm').addEventListener('submit', handleSaveCustomer);
 

@@ -1,24 +1,27 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>CarEase | Manager Portal</title>
-  
+
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet">
+
   <!-- FontAwesome 6 Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  
+
   <!-- Chart.js CDN -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <!-- Application Stylesheet -->
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
 
   <div id="app">
@@ -30,7 +33,7 @@
           <h1>Manager Login</h1>
           <p>Sign in to access your executive portal</p>
         </div>
-        
+
         <form id="loginForm">
           <div class="form-group">
             <label class="form-label" for="loginEmail">Email Address</label>
@@ -73,7 +76,7 @@
 
       <nav class="sidebar-menu">
         <div class="nav-section-label">Main Views</div>
-        
+
         <div class="nav-item active" data-view="dashboard">
           <i class="fa-solid fa-chart-pie nav-icon"></i>
           <span>Dashboard</span>
@@ -153,7 +156,7 @@
 
       <!-- CONTENT BODY FOR DYNAMIC VIEWS -->
       <div class="content-body">
-        
+
         <!-- SECTION 1: MANAGER DASHBOARD -->
         <section class="view-section active" id="dashboardView">
           <!-- KPI Cards Grid -->
@@ -267,7 +270,8 @@
         <!-- SECTION 2: MANAGE CARS -->
         <section class="view-section" id="carsView">
           <div class="card" style="margin-bottom: 24px;">
-            <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+            <div
+              style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
               <div style="display: flex; gap: 12px; flex-wrap: wrap; flex: 1;">
                 <div class="search-box" style="width: 240px;">
                   <i class="fa-solid fa-magnifying-glass search-icon"></i>
@@ -307,7 +311,8 @@
         <!-- SECTION 3: MANAGE RESERVATIONS -->
         <section class="view-section" id="reservationsView">
           <div class="card" style="margin-bottom: 24px;">
-            <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+            <div
+              style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
               <div style="display: flex; gap: 12px; flex-wrap: wrap; flex: 1;">
                 <div class="search-box" style="width: 260px;">
                   <i class="fa-solid fa-magnifying-glass search-icon"></i>
@@ -428,7 +433,8 @@
         <!-- SECTION 5: FEEDBACK & RATINGS -->
         <section class="view-section" id="feedbackView">
           <div class="card" style="margin-bottom: 28px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
+            <div
+              style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px;">
               <div style="display: flex; align-items: center; gap: 20px;">
                 <div style="font-size: 3rem; font-weight: 800; color: var(--accent-amber);" id="avgRatingNum">4.8</div>
                 <div>
@@ -439,7 +445,8 @@
                     <i class="fa-solid fa-star"></i>
                     <i class="fa-solid fa-star-half-stroke"></i>
                   </div>
-                  <div style="font-size: 0.9rem; color: var(--text-muted);" id="totalReviewsNum">3 Customer Reviews</div>
+                  <div style="font-size: 0.9rem; color: var(--text-muted);" id="totalReviewsNum">3 Customer Reviews
+                  </div>
                 </div>
               </div>
               <div class="badge-pill" style="font-size: 0.9rem; padding: 8px 16px;">
@@ -457,10 +464,12 @@
         <!-- SECTION 6: REPORTS DASHBOARD -->
         <section class="view-section" id="reportsView">
           <div class="card" style="margin-bottom: 24px;">
-            <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+            <div
+              style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
               <div>
                 <h3 style="font-size: 1.1rem; font-weight: 700;">Executive Performance & Utilization Reports</h3>
-                <p style="font-size: 0.85rem; color: var(--text-muted);">Real-time metrics on rental volume, vehicle availability & revenue in Indian Rupees (INR)</p>
+                <p style="font-size: 0.85rem; color: var(--text-muted);">Real-time metrics on rental volume, vehicle
+                  availability & revenue in Indian Rupees (INR)</p>
               </div>
               <button class="btn btn-accent" onclick="exportReportCSV()">
                 <i class="fa-solid fa-download"></i> Export CSV Report
@@ -490,7 +499,8 @@
 
           <div class="card">
             <div class="card-header">
-              <div class="card-title"><i class="fa-solid fa-file-invoice"></i> Customer & Vehicle Rental Key Metrics</div>
+              <div class="card-title"><i class="fa-solid fa-file-invoice"></i> Customer & Vehicle Rental Key Metrics
+              </div>
             </div>
             <div class="table-container">
               <table class="custom-table">
@@ -605,7 +615,8 @@
             </div>
             <div class="form-grid-full">
               <label class="form-label">Image URL</label>
-              <input type="url" id="carFormImage" class="form-control" placeholder="https://images.unsplash.com/..." required>
+              <input type="url" id="carFormImage" class="form-control" placeholder="https://images.unsplash.com/..."
+                required>
             </div>
           </div>
         </div>
@@ -685,4 +696,5 @@
   <!-- Application Script -->
   <script src="app.js"></script>
 </body>
+
 </html>
