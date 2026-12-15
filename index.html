@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarEase | Driver Portal</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Application Stylesheet -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <i class="fa-solid fa-steering-wheel"></i>
+        </div>
+        <div class="sidebar-title">
+          <span class="brand-name">CarEase</span>
+          <span class="portal-type">Driver Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="nav-section-label">My Duty</div>
+        
+        <div class="nav-item active" data-view="dashboard">
+          <i class="fa-solid fa-route nav-icon"></i>
+          <span>Current Trip</span>
+        </div>
+
+        <div class="nav-item" data-view="bookings">
+          <i class="fa-solid fa-list-check nav-icon"></i>
+          <span>Assigned Bookings</span>
+          <span class="badge-pill" id="sidebarResBadge">1 Active</span>
+        </div>
+
+        <div class="nav-section-label">Vehicle & Customer</div>
+
+        <div class="nav-item" data-view="car">
+          <i class="fa-solid fa-car nav-icon"></i>
+          <span>My Vehicle</span>
+        </div>
+
+        <div class="nav-item" data-view="customer">
+          <i class="fa-solid fa-user-tag nav-icon"></i>
+          <span>Customer Details</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-card">
+          <div class="avatar">SB</div>
+          <div class="user-info">
+            <div class="user-name">Soham Bandyopadhyay</div>
+            <div class="user-role">Executive Driver</div>
+          </div>
+          <button class="btn-logout" id="btnLogout" title="Log Out">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT WRAPPER -->
+    <main class="main-wrapper">
+      <!-- TOP NAVBAR -->
+      <header class="top-navbar">
+        <div class="page-header-title">
+          <h2 id="pageTitle">Current Trip</h2>
+          <p id="pageSubtitle">Manage your active booking and update status</p>
+        </div>
+
+        <div class="top-navbar-actions">
+          <button class="icon-btn" title="Duty Status">
+            <i class="fa-solid fa-toggle-on" style="color: var(--accent-emerald);"></i>
+          </button>
+          
+          <button class="icon-btn" title="Notifications">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notification-dot"></span>
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT BODY FOR DYNAMIC VIEWS -->
+      <div class="content-body">
+        
+        <!-- SECTION 1: DASHBOARD / CURRENT TRIP -->
+        <section class="view-section active" id="dashboardView">
+          <!-- KPI Cards Grid for Trip Stats -->
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-amber">
+                  <i class="fa-solid fa-location-dot"></i>
+                </div>
+                <span class="kpi-trend neutral" id="kpiTripStatusLabel">In Progress</span>
+              </div>
+              <div class="kpi-value" id="kpiTripStatus">Trip Active</div>
+              <div class="kpi-label">Current Status</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-indigo">
+                  <i class="fa-solid fa-clock"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiTimeLeft">2h 15m</div>
+              <div class="kpi-label">Estimated Time Remaining</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-emerald">
+                  <i class="fa-solid fa-road"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiDistance">45 km</div>
+              <div class="kpi-label">Distance to Destination</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-cyan">
+                  <i class="fa-solid fa-indian-rupee-sign"></i>
+                </div>
+              </div>
+              <div class="kpi-value" id="kpiDriverFee">₹600</div>
+              <div class="kpi-label">Allowance for this Trip</div>
+            </div>
+          </div>
+
+          <!-- Trip Actions & Summary -->
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-map-location-dot"></i> Update Trip Status</div>
+              </div>
+              <div style="display: flex; flex-direction: column; gap: 16px;">
+                <p style="color: var(--text-muted); font-size: 0.95rem;">Update the current status of your active booking to notify the customer and manager.</p>
+                
+                <div style="display: flex; flex-direction: column; gap: 12px;" id="tripActionButtons">
+                  <button class="btn btn-secondary btn-block" onclick="updateStatus('Pending')" id="btnStatusPending">
+                    <i class="fa-solid fa-hourglass-start"></i> Pending / Not Started
+                  </button>
+                  <button class="btn btn-secondary btn-block" onclick="updateStatus('En Route')" id="btnStatusEnRoute">
+                    <i class="fa-solid fa-car-side"></i> En Route to Pickup
+                  </button>
+                  <button class="btn btn-secondary btn-block" onclick="updateStatus('Arrived')" id="btnStatusArrived">
+                    <i class="fa-solid fa-location-crosshairs"></i> Arrived at Pickup
+                  </button>
+                  <button class="btn btn-secondary btn-block" onclick="updateStatus('In Progress')" id="btnStatusInProgress">
+                    <i class="fa-solid fa-road"></i> Trip In Progress
+                  </button>
+                  <button class="btn btn-secondary btn-block" onclick="updateStatus('Completed')" id="btnStatusCompleted">
+                    <i class="fa-solid fa-flag-checkered"></i> Trip Completed
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-circle-info"></i> Active Booking Summary</div>
+                <span class="tag" id="activeBookingTag">N/A</span>
+              </div>
+              <div id="activeBookingDetails" style="display: flex; flex-direction: column; gap: 15px;">
+                <!-- Dynamic Content injected via JS -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- SECTION 2: ASSIGNED BOOKINGS -->
+        <section class="view-section" id="bookingsView">
+          <div class="card" style="margin-bottom: 24px;">
+            <div style="display: flex; gap: 16px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+              <div style="display: flex; gap: 12px; flex-wrap: wrap; flex: 1;">
+                <div class="search-box" style="width: 260px;">
+                  <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                  <input type="text" id="resSearch" class="form-control" placeholder="Search customer, ID...">
+                </div>
+
+                <select id="resStatusFilter" class="form-control" style="width: 180px; padding-left: 14px;">
+                  <option value="all">All Trips</option>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="completed">Completed</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Customer Name</th>
+                    <th>Dates</th>
+                    <th>Driver Allowance</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="assignedBookingsBody">
+                  <!-- Dynamic JS Rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- SECTION 3: MY VEHICLE -->
+        <section class="view-section" id="carView">
+          <div class="card-header" style="margin-bottom: 16px;">
+            <div class="card-title"><i class="fa-solid fa-car"></i> Assigned Vehicle Details</div>
+          </div>
+          
+          <div id="assignedCarContainer" class="cars-grid" style="grid-template-columns: 1fr;">
+             <!-- Dynamic JS Content -->
+          </div>
+        </section>
+
+
+        <!-- SECTION 4: CUSTOMER DETAILS -->
+        <section class="view-section" id="customerView">
+           <div class="card-header" style="margin-bottom: 16px;">
+            <div class="card-title"><i class="fa-solid fa-user"></i> Current Customer Information</div>
+          </div>
+          
+          <div class="dashboard-grid" id="customerInfoContainer">
+             <!-- Dynamic JS Content -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
