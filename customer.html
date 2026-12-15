@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarEase | Customer Portal</title>
+  <meta name="description" content="CarEase Customer Portal — Search available cars, reserve, cancel and leave feedback. Premium car rental experience in India.">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- FontAwesome 6 Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Customer Stylesheet -->
+  <link rel="stylesheet" href="customer-styles.css">
+</head>
+<body>
+
+  <div id="app">
+
+    <!-- Login removed: portal loads directly -->
+
+    <!-- ===== SIDEBAR NAVIGATION ===== -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <i class="fa-solid fa-car-side"></i>
+        </div>
+        <div class="sidebar-title">
+          <span class="brand-name">CarEase</span>
+          <span class="portal-type">Customer Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="nav-section-label">My Journey</div>
+
+        <div class="nav-item active" data-view="browse" id="navBrowse">
+          <i class="fa-solid fa-magnifying-glass nav-icon"></i>
+          <span>Browse Cars</span>
+        </div>
+
+        <div class="nav-item" data-view="my-reservations" id="navReservations">
+          <i class="fa-solid fa-calendar-check nav-icon"></i>
+          <span>My Reservations</span>
+          <span class="badge-pill" id="sidebarResBadge">0</span>
+        </div>
+
+        <div class="nav-section-label">Account</div>
+
+        <div class="nav-item" data-view="feedback" id="navFeedback">
+          <i class="fa-solid fa-star nav-icon"></i>
+          <span>My Feedback</span>
+        </div>
+
+        <div class="nav-item" data-view="profile" id="navProfile">
+          <i class="fa-solid fa-user-circle nav-icon"></i>
+          <span>My Profile</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-card">
+          <div class="avatar" id="sidebarAvatar">SS</div>
+          <div class="user-info">
+            <div class="user-name" id="sidebarUserName">Satarupa Sarkar</div>
+            <div class="user-role">Gold Member</div>
+          </div>
+          <!-- logout button removed -->
+        </div>
+      </div>
+    </aside>
+
+    <!-- ===== MAIN CONTENT WRAPPER ===== -->
+    <main class="main-wrapper">
+
+      <!-- TOP NAVBAR -->
+      <header class="top-navbar">
+        <div class="page-header-title">
+          <h2 id="pageTitle">Browse Cars</h2>
+          <p id="pageSubtitle">Find and reserve your perfect ride across India</p>
+        </div>
+
+        <div class="top-navbar-actions">
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="globalSearch" class="form-control" placeholder="Search cars, brands...">
+          </div>
+
+          <button class="icon-btn" title="Notifications" id="notifBtn">
+            <i class="fa-regular fa-bell"></i>
+            <span class="notification-dot" id="notifDot" style="display:none;"></span>
+          </button>
+
+          <button class="btn btn-accent btn-sm" onclick="switchView('browse')" style="display:none;" id="quickBookBtn">
+            <i class="fa-solid fa-car"></i> Quick Book
+          </button>
+        </div>
+      </header>
+
+      <!-- CONTENT BODY -->
+      <div class="content-body">
+
+        <!-- ===== SECTION 1: BROWSE & SEARCH CARS ===== -->
+        <section class="view-section active" id="browseView">
+
+          <!-- Hero Banner -->
+          <div class="hero-banner">
+            <div class="hero-text">
+              <div class="hero-eyebrow"><i class="fa-solid fa-fire"></i> Premium Fleet Available Now</div>
+              <h2 class="hero-title">Drive Your Dream Car <span class="hero-highlight">Today</span></h2>
+              <p class="hero-sub">Choose from our curated fleet of luxury, SUV, EV & sedans. Transparent pricing in ₹. No hidden charges.</p>
+            </div>
+            <div class="hero-stats">
+              <div class="hero-stat">
+                <div class="hero-stat-val" id="heroAvailCount">0</div>
+                <div class="hero-stat-label">Cars Available</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-val">6</div>
+                <div class="hero-stat-label">Vehicle Types</div>
+              </div>
+              <div class="hero-stat">
+                <div class="hero-stat-val">₹2.8K</div>
+                <div class="hero-stat-label">Starting Rate/Day</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Filters Bar -->
+          <div class="card filter-bar">
+            <div class="filter-inner">
+              <div class="search-box" style="width: 240px;">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="carSearch" class="form-control" placeholder="Search by name, brand...">
+              </div>
+
+              <select id="carTypeFilter" class="form-control filter-select">
+                <option value="all">All Vehicle Types</option>
+                <option value="SUV">SUV</option>
+                <option value="Luxury EV">Luxury EV</option>
+                <option value="Sedan">Sedan</option>
+                <option value="Luxury SUV">Luxury SUV</option>
+              </select>
+
+              <select id="fuelFilter" class="form-control filter-select">
+                <option value="all">All Fuel Types</option>
+                <option value="Electric">Electric</option>
+                <option value="Petrol">Petrol</option>
+                <option value="Diesel">Diesel</option>
+              </select>
+
+              <select id="priceFilter" class="form-control filter-select">
+                <option value="all">Any Budget</option>
+                <option value="0-4000">Under ₹4,000/day</option>
+                <option value="4000-8000">₹4,000 – ₹8,000/day</option>
+                <option value="8000-999999">Above ₹8,000/day</option>
+              </select>
+
+              <button class="btn btn-secondary btn-sm" id="clearFiltersBtn">
+                <i class="fa-solid fa-xmark"></i> Clear
+              </button>
+            </div>
+          </div>
+
+          <!-- Available Cars Grid -->
+          <div class="section-title-row">
+            <h3 class="section-title"><i class="fa-solid fa-car-side"></i> Available Cars</h3>
+            <span class="cars-count-label" id="carsCountLabel">Loading...</span>
+          </div>
+          <div class="cars-grid" id="carsGrid">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Empty State -->
+          <div class="empty-state" id="carsEmptyState" style="display:none;">
+            <i class="fa-solid fa-car-burst empty-icon"></i>
+            <h3>No Cars Found</h3>
+            <p>Try adjusting your filters or search terms.</p>
+            <button class="btn btn-primary" id="resetFiltersBtn"><i class="fa-solid fa-rotate-left"></i> Reset Filters</button>
+          </div>
+        </section>
+
+
+        <!-- ===== SECTION 2: MY RESERVATIONS ===== -->
+        <section class="view-section" id="my-reservationsView">
+          <div class="section-title-row" style="margin-bottom:24px;">
+            <h3 class="section-title"><i class="fa-solid fa-calendar-check"></i> My Reservations</h3>
+            <button class="btn btn-primary btn-sm" onclick="switchView('browse')">
+              <i class="fa-solid fa-plus"></i> New Booking
+            </button>
+          </div>
+
+          <!-- Tabs -->
+          <div class="tabs-nav" id="resTabs">
+            <button class="tab-btn active" data-tab="all" onclick="filterMyReservations('all', this)">All Bookings</button>
+            <button class="tab-btn" data-tab="pending" onclick="filterMyReservations('pending', this)">Pending</button>
+            <button class="tab-btn" data-tab="approved" onclick="filterMyReservations('approved', this)">Approved</button>
+            <button class="tab-btn" data-tab="in-progress" onclick="filterMyReservations('in-progress', this)">Active</button>
+            <button class="tab-btn" data-tab="completed" onclick="filterMyReservations('completed', this)">Completed</button>
+            <button class="tab-btn" data-tab="cancelled" onclick="filterMyReservations('cancelled', this)">Cancelled</button>
+          </div>
+
+          <div class="reservations-list" id="reservationsList">
+            <!-- JS Rendered -->
+          </div>
+
+          <div class="empty-state" id="resEmptyState" style="display:none;">
+            <i class="fa-solid fa-calendar-xmark empty-icon"></i>
+            <h3>No Reservations Yet</h3>
+            <p>Head over to Browse Cars and make your first booking!</p>
+            <button class="btn btn-primary" onclick="switchView('browse')"><i class="fa-solid fa-car"></i> Browse Cars</button>
+          </div>
+        </section>
+
+
+        <!-- ===== SECTION 3: MY FEEDBACK ===== -->
+        <section class="view-section" id="feedbackView">
+          <div class="section-title-row" style="margin-bottom:24px;">
+            <h3 class="section-title"><i class="fa-solid fa-star"></i> My Feedback & Ratings</h3>
+          </div>
+
+          <div class="feedback-prompt-card" id="feedbackPromptCard">
+            <i class="fa-solid fa-comment-dots" style="font-size:2rem; color:var(--accent-amber); margin-bottom:12px;"></i>
+            <h4>Share Your Experience</h4>
+            <p>Rate a completed trip and help us improve your next ride.</p>
+            <button class="btn btn-primary" id="openRateCompletedBtn">
+              <i class="fa-solid fa-star"></i> Rate a Completed Trip
+            </button>
+          </div>
+
+          <div id="myFeedbackList" class="feedback-grid">
+            <!-- JS Rendered -->
+          </div>
+
+          <div class="empty-state" id="feedbackEmptyState" style="display:none;">
+            <i class="fa-regular fa-star empty-icon"></i>
+            <h3>No Feedback Given Yet</h3>
+            <p>Complete a trip and share your experience to help us serve you better.</p>
+          </div>
+        </section>
+
+
+        <!-- ===== SECTION 4: MY PROFILE ===== -->
+        <section class="view-section" id="profileView">
+          <div class="profile-layout">
+            <div class="profile-card">
+              <div class="profile-avatar-wrap">
+                <div class="profile-avatar" id="profileAvatarBig">SS</div>
+                <div class="profile-avatar-ring"></div>
+              </div>
+              <h2 class="profile-name" id="profileName">Satarupa Sarkar</h2>
+              <div class="profile-member-badge" id="profileMemberBadge">
+                <i class="fa-solid fa-crown"></i> Gold Member
+              </div>
+              <p class="profile-email" id="profileEmail">satarupa.sarkar@carease.in</p>
+
+              <div class="profile-stats-grid">
+                <div class="profile-stat">
+                  <div class="profile-stat-val" id="pStatBookings">0</div>
+                  <div class="profile-stat-label">Total Trips</div>
+                </div>
+                <div class="profile-stat">
+                  <div class="profile-stat-val" id="pStatCompleted">0</div>
+                  <div class="profile-stat-label">Completed</div>
+                </div>
+                <div class="profile-stat">
+                  <div class="profile-stat-val" id="pStatFeedback">0</div>
+                  <div class="profile-stat-label">Reviews Given</div>
+                </div>
+              </div>
+            </div>
+
+            <div class="profile-details-col">
+              <div class="card" style="margin-bottom:20px;">
+                <div class="card-header">
+                  <div class="card-title"><i class="fa-solid fa-id-card"></i> Account Details</div>
+                  <button class="btn btn-secondary btn-sm" id="editProfileBtn"><i class="fa-solid fa-pen"></i> Edit</button>
+                </div>
+                <div class="detail-rows" id="profileDetailRows">
+                  <div class="detail-row"><span class="detail-label">Full Name</span><span class="detail-val" id="dName">Satarupa Sarkar</span></div>
+                  <div class="detail-row"><span class="detail-label">Email</span><span class="detail-val" id="dEmail">satarupa.sarkar@carease.in</span></div>
+                  <div class="detail-row"><span class="detail-label">Phone</span><span class="detail-val" id="dPhone">+91 98300 77888</span></div>
+                  <div class="detail-row"><span class="detail-label">License No.</span><span class="detail-val" id="dLicense">WB-0120210077888</span></div>
+                  <div class="detail-row"><span class="detail-label">Membership</span><span class="detail-val"><span class="status-badge approved" id="dMembership">Gold</span></span></div>
+                  <div class="detail-row"><span class="detail-label">Member Since</span><span class="detail-val" id="dSince">January 2024</span></div>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div class="card-title"><i class="fa-solid fa-shield-halved"></i> Membership Benefits</div>
+                </div>
+                <div class="benefits-list">
+                  <div class="benefit-item"><i class="fa-solid fa-check-circle"></i> Priority booking on premium vehicles</div>
+                  <div class="benefit-item"><i class="fa-solid fa-check-circle"></i> 10% discount on daily rental rate</div>
+                  <div class="benefit-item"><i class="fa-solid fa-check-circle"></i> Free roadside assistance coverage</div>
+                  <div class="benefit-item"><i class="fa-solid fa-check-circle"></i> Dedicated customer support line</div>
+                  <div class="benefit-item"><i class="fa-solid fa-check-circle"></i> Bonus loyalty points on each trip</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div><!-- /content-body -->
+    </main>
+  </div><!-- /app -->
+
+
+  <!-- ===== RESERVE CAR MODAL ===== -->
+  <div class="modal-overlay" id="reserveModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-calendar-plus"></i> Reserve Vehicle</h3>
+        <span class="close-modal" onclick="closeReserveModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      <form id="reserveForm">
+        <div class="modal-body">
+          <!-- Car Summary -->
+          <div class="reserve-car-summary" id="reserveCarSummary">
+            <!-- JS injected -->
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label" for="resStartDate">Pick-Up Date</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-calendar input-icon"></i>
+                <input type="date" id="resStartDate" class="form-control" required>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="resEndDate">Drop-Off Date</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-calendar-check input-icon"></i>
+                <input type="date" id="resEndDate" class="form-control" required>
+              </div>
+            </div>
+
+            <div class="form-group form-grid-full">
+              <label class="form-label" for="resDriver">Driver Option</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-steering-wheel input-icon"></i>
+                <select id="resDriver" class="form-control">
+                  <option value="Self-Drive">Self-Drive (I'll drive myself)</option>
+                  <option value="Assigned Driver">Assign a CarEase Driver (+₹500/day)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group form-grid-full">
+              <label class="form-label" for="resPickupLoc">Pick-Up Location</label>
+              <div class="input-wrapper">
+                <i class="fa-solid fa-location-dot input-icon"></i>
+                <input type="text" id="resPickupLoc" class="form-control" placeholder="e.g. MG Road, Bengaluru" required>
+              </div>
+            </div>
+
+            <div class="form-group form-grid-full">
+              <label class="form-label" for="resNotes">Special Requests (Optional)</label>
+              <textarea id="resNotes" class="form-control" rows="2" placeholder="Child seat, extra insurance, specific fuel requirement..." style="padding-left:16px; resize:vertical;"></textarea>
+            </div>
+          </div>
+
+          <!-- Price Calculation -->
+          <div class="price-calc-box" id="priceCalcBox" style="display:none;">
+            <div class="price-row">
+              <span>Daily Rate</span>
+              <span id="pcDailyRate">—</span>
+            </div>
+            <div class="price-row" id="pcDriverRow" style="display:none;">
+              <span>Driver Charge</span>
+              <span id="pcDriverCharge">—</span>
+            </div>
+            <div class="price-row">
+              <span>Duration</span>
+              <span id="pcDays">—</span>
+            </div>
+            <div class="price-row total">
+              <span>Estimated Total</span>
+              <span id="pcTotal" class="price-total">—</span>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeReserveModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check-circle"></i> Confirm Reservation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+  <!-- ===== CANCEL RESERVATION MODAL ===== -->
+  <div class="modal-overlay" id="cancelModal">
+    <div class="modal-content" style="max-width:480px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-triangle-exclamation" style="color:var(--accent-rose);"></i> Cancel Reservation</h3>
+        <span class="close-modal" onclick="closeCancelModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      <div class="modal-body">
+        <div class="cancel-warning-box">
+          <p id="cancelWarningText">Are you sure you want to cancel this reservation? This action cannot be undone.</p>
+        </div>
+        <div class="form-group" style="margin-top:20px;">
+          <label class="form-label" for="cancelReason">Reason for Cancellation</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-comment input-icon"></i>
+            <select id="cancelReason" class="form-control">
+              <option value="Change of plans">Change of plans</option>
+              <option value="Found a better deal">Found a better deal</option>
+              <option value="Travel cancelled">Travel cancelled</option>
+              <option value="Vehicle not suitable">Vehicle not suitable</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+        <input type="hidden" id="cancelResId">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeCancelModal()">Keep Reservation</button>
+        <button type="button" class="btn btn-danger" id="confirmCancelBtn" onclick="confirmCancelReservation()">
+          <i class="fa-solid fa-ban"></i> Yes, Cancel Reservation
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== RATING & FEEDBACK MODAL ===== -->
+  <div class="modal-overlay" id="feedbackModal">
+    <div class="modal-content" style="max-width:520px;">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-star"></i> Rate Your Experience</h3>
+        <span class="close-modal" onclick="closeFeedbackModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      <div class="modal-body">
+        <div class="feedback-car-summary" id="feedbackCarSummary">
+          <!-- JS injected -->
+        </div>
+
+        <div class="form-group" style="margin-top:20px;">
+          <label class="form-label">Overall Rating</label>
+          <div class="star-rating-input" id="starRatingInput">
+            <span class="star-btn" data-val="1"><i class="fa-solid fa-star"></i></span>
+            <span class="star-btn" data-val="2"><i class="fa-solid fa-star"></i></span>
+            <span class="star-btn" data-val="3"><i class="fa-solid fa-star"></i></span>
+            <span class="star-btn" data-val="4"><i class="fa-solid fa-star"></i></span>
+            <span class="star-btn" data-val="5"><i class="fa-solid fa-star"></i></span>
+          </div>
+          <div class="rating-label-text" id="ratingLabelText">Click a star to rate</div>
+          <input type="hidden" id="selectedRating" value="0">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="feedbackComment">Your Comments</label>
+          <textarea id="feedbackComment" class="form-control" rows="4" placeholder="Share your driving experience, service quality, vehicle condition..." style="padding-left:16px; resize:vertical;"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="feedbackCategory">What went best?</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-tag input-icon"></i>
+            <select id="feedbackCategory" class="form-control">
+              <option value="Vehicle Condition">Vehicle Condition</option>
+              <option value="Booking Experience">Booking Experience</option>
+              <option value="Driver Service">Driver Service</option>
+              <option value="Pricing & Value">Pricing & Value</option>
+              <option value="Overall Experience">Overall Experience</option>
+            </select>
+          </div>
+        </div>
+
+        <input type="hidden" id="feedbackResId">
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeFeedbackModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" id="submitFeedbackBtn" onclick="submitFeedback()">
+          <i class="fa-solid fa-paper-plane"></i> Submit Feedback
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- ===== RESERVATION DETAIL MODAL ===== -->
+  <div class="modal-overlay" id="resDetailModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fa-solid fa-file-invoice"></i> Booking Details</h3>
+        <span class="close-modal" onclick="closeResDetailModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      <div class="modal-body" id="resDetailContent">
+        <!-- JS injected -->
+      </div>
+      <div class="modal-footer" id="resDetailFooter">
+        <button type="button" class="btn btn-secondary" onclick="closeResDetailModal()">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Customer App Script -->
+  <script src="customer-app.js"></script>
+</body>
+</html>
