@@ -88,3 +88,5 @@ Use the **Auto-fill Demo Credentials** button on the login page to fill credenti
 - `GET /api/payments` | `PATCH /api/payments/:id`
 - `GET /api/feedback` | `POST /api/feedback` | `PUT /api/feedback/:id/respond`
 - `GET /api/reports`
+
+> **Note:** Protected routes authenticate via the `carease_token` HTTP-only cookie and enforce role-based access control.
