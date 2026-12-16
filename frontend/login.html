@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarEase | Unified Portal Login</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg-main: #0b0f19;
+      --bg-surface: rgba(17, 24, 39, 0.82);
+      --border-color: rgba(255, 255, 255, 0.09);
+      --primary: #6366f1;
+      --primary-hover: #4f46e5;
+      --accent-violet: #8b5cf6;
+      --accent-cyan: #06b6d4;
+      --accent-emerald: #10b981;
+      --accent-rose: #ef4444;
+      --accent-amber: #f59e0b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dark: #64748b;
+      --radius-md: 14px;
+      --radius-lg: 22px;
+      --radius-full: 9999px;
+      --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background-image:
+        radial-gradient(circle at 18% 18%, rgba(99, 102, 241, 0.16) 0%, transparent 42%),
+        radial-gradient(circle at 82% 82%, rgba(139, 92, 246, 0.14) 0%, transparent 42%),
+        radial-gradient(circle at 50% 45%, rgba(6, 182, 212, 0.07) 0%, transparent 55%);
+      background-attachment: fixed;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-surface);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 38px 32px 32px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 36px rgba(99, 102, 241, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .login-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--primary), var(--accent-cyan), var(--accent-violet));
+      box-shadow: 0 0 18px rgba(99, 102, 241, 0.75);
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 26px;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 16px;
+      background: rgba(99, 102, 241, 0.12);
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      border-radius: var(--radius-full);
+      color: #a5b4fc;
+      font-weight: 700;
+      font-size: 0.82rem;
+      letter-spacing: 0.6px;
+      margin-bottom: 14px;
+    }
+
+    .login-header h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-main);
+    }
+
+    .login-header p {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 6px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 22px;
+    }
+
+    .mode-tab {
+      padding: 9px 12px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .mode-tab.active {
+      background: linear-gradient(135deg, var(--primary), var(--accent-violet));
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 7px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      left: 14px;
+      color: var(--text-dark);
+      font-size: 0.95rem;
+      pointer-events: none;
+      transition: var(--transition);
+      z-index: 2;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px 14px 12px 42px;
+      background: #182235;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 0.94rem;
+      transition: var(--transition);
+    }
+
+    .form-control.has-toggle {
+      padding-right: 44px;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.2);
+      background: #1f2b42;
+    }
+
+    input.form-control:-webkit-autofill,
+    input.form-control:-webkit-autofill:hover,
+    input.form-control:-webkit-autofill:focus {
+      -webkit-text-fill-color: #f8fafc;
+      -webkit-box-shadow: 0 0 0 1000px #182235 inset;
+      transition: background-color 5000s ease-in-out 0s;
+      caret-color: #f8fafc;
+    }
+
+    .input-wrapper:focus-within .input-icon {
+      color: var(--accent-cyan);
+    }
+
+    select.form-control {
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      padding-right: 38px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='%2394a3b8' viewBox='0 0 16 16'%3E%3Cpath d='M7.247 11.14 2.451 5.658C1.885 5.013 2.345 4 3.204 4h9.592a1 1 0 0 1 .753 1.659l-4.796 5.48a1 1 0 0 1-1.506 0z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+    }
+
+    select.form-control option {
+      background-color: #111827;
+      color: #f8fafc;
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 6px;
+      font-size: 0.95rem;
+      transition: var(--transition);
+    }
+
+    .toggle-pass-btn:hover {
+      color: var(--text-main);
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px 20px;
+      border: none;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, var(--primary), var(--accent-violet));
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+      transition: var(--transition);
+      margin-top: 6px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(99, 102, 241, 0.55);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .demo-fill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: rgba(99, 102, 241, 0.08);
+      border: 1px dashed rgba(99, 102, 241, 0.35);
+      border-radius: var(--radius-md);
+      color: #a5b4fc;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .demo-fill:hover {
+      background: rgba(99, 102, 241, 0.16);
+      color: #fff;
+    }
+
+    .alert-box {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    .alert-box.visible {
+      display: flex;
+    }
+
+    .alert-box.error {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .alert-box.success {
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: #6ee7b7;
+    }
+
+    .alert-box.info {
+      background: rgba(6, 182, 212, 0.14);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      color: #67e8f9;
+    }
+
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .footer-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-dark);
+    }
+
+    @media (max-width: 480px) {
+      .login-card {
+        padding: 30px 20px 24px;
+      }
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="login-card">
+    <div class="login-header">
+      <div class="brand-badge">
+        <i class="fa-solid fa-car-side"></i> CAREASE INDIA
+      </div>
+      <h1 id="authHeading">Portal Sign In</h1>
+      <p id="authSubheading">Select your role to access your CarEase workspace</p>
+    </div>
+
+    <div class="mode-tabs">
+      <button type="button" class="mode-tab active" id="tabSignIn">
+        <i class="fa-solid fa-right-to-bracket"></i> Sign In
+      </button>
+      <button type="button" class="mode-tab" id="tabRegister">
+        <i class="fa-solid fa-user-plus"></i> Sign Up
+      </button>
+    </div>
+
+    <div id="authAlert" class="alert-box" role="alert"></div>
+
+    <!-- LOGIN FORM -->
+    <form id="loginForm">
+      <div class="form-group">
+        <label class="form-label" for="loginRole">Select Role</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-user-shield input-icon"></i>
+          <select id="loginRole" class="form-control" required>
+            <option value="ADMIN">ADMIN</option>
+            <option value="MANAGER" selected>MANAGER</option>
+            <option value="CUSTOMER">CUSTOMER</option>
+            <option value="DRIVER">DRIVER</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="loginEmail">Email Address</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-envelope input-icon"></i>
+          <input type="email" id="loginEmail" class="form-control" placeholder="name@carease.in" autocomplete="email" required>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="loginPassword">Password</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-lock input-icon"></i>
+          <input type="password" id="loginPassword" class="form-control has-toggle" placeholder="Enter your password" autocomplete="current-password" required>
+          <button type="button" class="toggle-pass-btn" id="toggleLoginPass" aria-label="Toggle password visibility">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="loginSubmitBtn">
+        <i class="fa-solid fa-right-to-bracket"></i> Login to Portal
+      </button>
+
+      <button type="button" class="demo-fill" id="demoFillBtn">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> Auto-fill Demo Credentials (<span id="demoRoleLabel">MANAGER</span>)
+      </button>
+    </form>
+
+    <!-- MULTI-ROLE REGISTRATION FORM -->
+    <form id="registerForm" style="display: none;">
+      <div class="form-group">
+        <label class="form-label" for="regRole">Register As</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-user-shield input-icon"></i>
+          <select id="regRole" class="form-control" required>
+            <option value="CUSTOMER" selected>CUSTOMER</option>
+            <option value="DRIVER">DRIVER</option>
+            <option value="MANAGER">MANAGER</option>
+            <option value="ADMIN">ADMIN</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regName">Full Name</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-user input-icon"></i>
+          <input type="text" id="regName" class="form-control" placeholder="e.g. Ananya Sharma" required>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label" for="regEmail">Email</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-envelope input-icon"></i>
+            <input type="email" id="regEmail" class="form-control" placeholder="you@example.in" required>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regPhone">Phone (+91)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-phone input-icon"></i>
+            <input type="text" id="regPhone" class="form-control" placeholder="+91 98300 12345" required>
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="form-group">
+          <label class="form-label" for="regCity">City</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-location-dot input-icon"></i>
+            <input type="text" id="regCity" class="form-control" placeholder="Kolkata" value="Kolkata" required>
+          </div>
+        </div>
+        <div class="form-group" id="regLicenseGroup">
+          <label class="form-label" for="regLicense">Driving License</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-id-card input-icon"></i>
+            <input type="text" id="regLicense" class="form-control" placeholder="WB-0120230012345">
+          </div>
+        </div>
+      </div>
+
+      <div class="two-col" id="driverExtraFields" style="display: none;">
+        <div class="form-group">
+          <label class="form-label" for="regExperience">Experience (Years)</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-briefcase input-icon"></i>
+            <input type="number" id="regExperience" class="form-control" value="3" min="1" max="50">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="regAddress">Address</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-house input-icon"></i>
+            <input type="text" id="regAddress" class="form-control" placeholder="Street, Area">
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="regPassword">Password</label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-lock input-icon"></i>
+          <input type="password" id="regPassword" class="form-control has-toggle" placeholder="Min. 6 characters" minlength="6" required>
+          <button type="button" class="toggle-pass-btn" id="toggleRegPass" aria-label="Toggle password visibility">
+            <i class="fa-regular fa-eye"></i>
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="btn-primary" id="regSubmitBtn">
+        <i class="fa-solid fa-user-check"></i> <span id="regBtnLabel">Create Customer Account</span>
+      </button>
+    </form>
+
+    <div class="footer-note">
+      CarEase Multi-Role Platform • Fictional Indian Demo Data
+    </div>
+  </div>
+
+  <script src="/shared/api.js"></script>
+  <script>
+    (function () {
+      const DEMO_CREDENTIALS = {
+        ADMIN: { email: 'admin@carease.in', password: 'Admin@123' },
+        MANAGER: { email: 'manager@carease.in', password: 'Manager@123' },
+        CUSTOMER: { email: 'customer@carease.in', password: 'Customer@123' },
+        DRIVER: { email: 'driver@carease.in', password: 'Driver@123' }
+      };
+
+      const roleSelect = document.getElementById('loginRole');
+      const emailInput = document.getElementById('loginEmail');
+      const passwordInput = document.getElementById('loginPassword');
+      const demoRoleLabel = document.getElementById('demoRoleLabel');
+      const authAlert = document.getElementById('authAlert');
+      const loginForm = document.getElementById('loginForm');
+      const registerForm = document.getElementById('registerForm');
+      const tabSignIn = document.getElementById('tabSignIn');
+      const tabRegister = document.getElementById('tabRegister');
+
+      function showAlert(msg, type = 'error') {
+        authAlert.className = `alert-box visible ${type}`;
+        const icon = type === 'success' ? 'fa-circle-check' : type === 'info' ? 'fa-circle-info' : 'fa-circle-exclamation';
+        authAlert.innerHTML = `<i class="fa-solid ${icon}"></i><span>${CarEaseAPI.escapeHtml(msg)}</span>`;
+      }
+
+      function clearAlert() {
+        authAlert.className = 'alert-box';
+        authAlert.innerHTML = '';
+      }
+
+      function setupToggle(btnId, inputEl) {
+        const btn = document.getElementById(btnId);
+        btn.addEventListener('click', () => {
+          const isPass = inputEl.type === 'password';
+          inputEl.type = isPass ? 'text' : 'password';
+          btn.innerHTML = isPass
+            ? '<i class="fa-regular fa-eye-slash"></i>'
+            : '<i class="fa-regular fa-eye"></i>';
+        });
+      }
+
+      setupToggle('toggleLoginPass', passwordInput);
+      setupToggle('toggleRegPass', document.getElementById('regPassword'));
+
+      roleSelect.addEventListener('change', () => {
+        demoRoleLabel.textContent = roleSelect.value;
+        clearAlert();
+      });
+
+      document.getElementById('demoFillBtn').addEventListener('click', () => {
+        const creds = DEMO_CREDENTIALS[roleSelect.value];
+        if (!creds) return;
+        emailInput.value = creds.email;
+        passwordInput.value = creds.password;
+        showAlert(`Demo ${roleSelect.value} credentials filled. Click "Login to Portal" to continue.`, 'info');
+      });
+
+      tabSignIn.addEventListener('click', () => {
+        tabSignIn.classList.add('active');
+        tabRegister.classList.remove('active');
+        loginForm.style.display = 'block';
+        registerForm.style.display = 'none';
+        document.getElementById('authHeading').textContent = 'Portal Sign In';
+        document.getElementById('authSubheading').textContent = 'Select your role to access your CarEase workspace';
+        clearAlert();
+      });
+
+      const regRoleSelect = document.getElementById('regRole');
+      const driverExtraFields = document.getElementById('driverExtraFields');
+      const regBtnLabel = document.getElementById('regBtnLabel');
+      const regLicenseInput = document.getElementById('regLicense');
+
+      function updateRegisterRoleUI() {
+        const selected = regRoleSelect.value;
+        const labelMap = {
+          ADMIN: 'Create Admin Account',
+          MANAGER: 'Create Manager Account',
+          CUSTOMER: 'Create Customer Account',
+          DRIVER: 'Create Driver Account'
+        };
+        regBtnLabel.textContent = labelMap[selected] || 'Create Account';
+        driverExtraFields.style.display = selected === 'DRIVER' ? 'grid' : 'none';
+        regLicenseInput.required = selected === 'DRIVER';
+      }
+
+      regRoleSelect.addEventListener('change', updateRegisterRoleUI);
+
+      tabRegister.addEventListener('click', () => {
+        tabRegister.classList.add('active');
+        tabSignIn.classList.remove('active');
+        loginForm.style.display = 'none';
+        registerForm.style.display = 'block';
+        regRoleSelect.value = roleSelect.value;
+        updateRegisterRoleUI();
+        document.getElementById('authHeading').textContent = 'Create Account';
+        document.getElementById('authSubheading').textContent = 'Register as Admin, Manager, Customer, or Driver';
+        clearAlert();
+      });
+
+      loginForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAlert();
+        const btn = document.getElementById('loginSubmitBtn');
+        btn.disabled = true;
+        try {
+          const res = await CarEaseAPI.request('/api/auth/login', {
+            method: 'POST',
+            body: JSON.stringify({
+              email: emailInput.value.trim(),
+              password: passwordInput.value,
+              role: roleSelect.value
+            })
+          });
+          showAlert(res.message || 'Login successful! Redirecting...', 'success');
+          window.location.href = res.redirectTo;
+        } catch (err) {
+          showAlert(err.message || 'Authentication failed.', 'error');
+          btn.disabled = false;
+        }
+      });
+
+      registerForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        clearAlert();
+        const btn = document.getElementById('regSubmitBtn');
+        btn.disabled = true;
+        try {
+          const selectedRole = regRoleSelect.value;
+          const res = await CarEaseAPI.request('/api/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+              role: selectedRole,
+              name: document.getElementById('regName').value.trim(),
+              email: document.getElementById('regEmail').value.trim(),
+              phone: document.getElementById('regPhone').value.trim(),
+              city: document.getElementById('regCity').value.trim(),
+              licenseNo: document.getElementById('regLicense').value.trim(),
+              experienceYears: document.getElementById('regExperience').value,
+              address: document.getElementById('regAddress').value.trim(),
+              password: document.getElementById('regPassword').value
+            })
+          });
+          showAlert(`${selectedRole} account created! Redirecting...`, 'success');
+          window.location.href = res.redirectTo || '/customer';
+        } catch (err) {
+          showAlert(err.message || 'Registration failed.', 'error');
+          btn.disabled = false;
+        }
+      });
+
+      // Handle redirect notices
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('reason') === 'auth') {
+        showAlert('Please sign in to access that portal.', 'info');
+      } else if (params.get('reason') === 'expired') {
+        showAlert('Your session expired. Please sign in again.', 'info');
+      }
+    })();
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CarEase | Admin Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link rel="stylesheet" href="/manager/styles.css">
+  <link rel="stylesheet" href="/shared/workflow.css">
+</head>
+
+<body>
+  <div id="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-logo">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="sidebar-title">
+          <span class="brand-name">CarEase</span>
+          <span class="portal-type">Admin Console</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-menu">
+        <div class="nav-section-label">Executive Overview</div>
+        <div class="nav-item active" data-view="overview">
+          <i class="fa-solid fa-gauge-high nav-icon"></i>
+          <span>Admin Dashboard</span>
+        </div>
+        <div class="nav-item" data-view="users">
+          <i class="fa-solid fa-users-gear nav-icon"></i>
+          <span>User Management</span>
+          <span class="badge-pill" id="adminUsersBadge">0</span>
+        </div>
+        <div class="nav-item" data-view="org">
+          <i class="fa-solid fa-sitemap nav-icon"></i>
+          <span>Managers & Drivers</span>
+        </div>
+
+        <div class="nav-section-label">Operations</div>
+        <div class="nav-item" data-view="fleet">
+          <i class="fa-solid fa-car nav-icon"></i>
+          <span>Fleet Management</span>
+          <span class="badge-pill" id="adminCarsBadge">0</span>
+        </div>
+        <div class="nav-item" data-view="booking-requests">
+          <i class="fa-solid fa-inbox nav-icon"></i>
+          <span>Customer Booking Requests</span>
+          <span class="badge-pill warning" id="adminReqBadge">0 Action</span>
+        </div>
+        <div class="nav-item" data-view="reservations">
+          <i class="fa-solid fa-calendar-check nav-icon"></i>
+          <span>Reservation Monitor</span>
+          <span class="badge-pill" id="adminResBadge">0</span>
+        </div>
+
+        <div class="nav-section-label">Analytics</div>
+        <div class="nav-item" data-view="reports">
+          <i class="fa-solid fa-chart-line nav-icon"></i>
+          <span>Reports & Analytics</span>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-profile-card">
+          <div class="avatar" id="adminAvatar">AM</div>
+          <div class="user-info">
+            <div class="user-name" id="adminName">Arjun Malhotra</div>
+            <div class="user-role">System Administrator</div>
+          </div>
+          <button class="btn-logout" id="btnLogout" title="Log Out">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-wrapper">
+      <header class="top-navbar">
+        <div class="page-header-title">
+          <h2 id="pageTitle">Admin Dashboard</h2>
+          <p id="pageSubtitle">Full platform governance across all Indian branches, fleets & users</p>
+        </div>
+        <div class="top-navbar-actions">
+          <button class="btn btn-primary btn-sm" onclick="openAddUserModal()">
+            <i class="fa-solid fa-user-plus"></i> Create User
+          </button>
+          <button class="btn btn-accent btn-sm" onclick="openAddCarModal()">
+            <i class="fa-solid fa-plus"></i> Add Vehicle
+          </button>
+        </div>
+      </header>
+
+      <div class="content-body">
+        <!-- SECTION 1: OVERVIEW -->
+        <section class="view-section active" id="overviewView">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-indigo"><i class="fa-solid fa-users"></i></div>
+                <span class="kpi-trend up" id="kpiRolesSummary">—</span>
+              </div>
+              <div class="kpi-value" id="kpiTotalUsers">0</div>
+              <div class="kpi-label">Total Platform Users</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-emerald"><i class="fa-solid fa-car-side"></i></div>
+                <span class="kpi-trend up" id="kpiAvailCarsNote">—</span>
+              </div>
+              <div class="kpi-value" id="kpiTotalCars">0</div>
+              <div class="kpi-label">Total Fleet Vehicles</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-amber"><i class="fa-solid fa-calendar-check"></i></div>
+                <span class="kpi-trend neutral" id="kpiPendingNote">—</span>
+              </div>
+              <div class="kpi-value" id="kpiTotalRes">0</div>
+              <div class="kpi-label">Total Reservations</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-card-header">
+                <div class="kpi-icon-box kpi-icon-cyan"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+                <span class="kpi-trend up">All India</span>
+              </div>
+              <div class="kpi-value" id="kpiRevenue">₹0</div>
+              <div class="kpi-label">Gross Revenue (INR)</div>
+            </div>
+          </div>
+
+          <div class="kpi-grid" style="margin-bottom:24px;">
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpiManagers">0</div>
+              <div class="kpi-label">Branch Managers</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpiCustomers">0</div>
+              <div class="kpi-label">Registered Customers</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpiDrivers">0</div>
+              <div class="kpi-label">Commercial Drivers</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-value" id="kpiActiveTrips">0</div>
+              <div class="kpi-label">Active Driver Trips</div>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-chart-area"></i> Revenue & Booking Trend</div>
+                <span class="tag">Live MongoDB</span>
+              </div>
+              <div style="height: 290px;">
+                <canvas id="adminTrendChart"></canvas>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-pie-chart"></i> Fleet Status Distribution</div>
+              </div>
+              <div style="height: 290px;">
+                <canvas id="adminFleetChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div class="card-title"><i class="fa-solid fa-list-check"></i> Recent Platform Reservations</div>
+              <button class="btn btn-secondary btn-sm" onclick="switchView('reservations')">Monitor All</button>
+            </div>
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Customer</th>
+                    <th>Vehicle</th>
+                    <th>Dates</th>
+                    <th>Amount (INR)</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adminRecentResBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: USER MANAGEMENT -->
+        <section class="view-section" id="usersView">
+          <div class="card" style="margin-bottom: 24px;">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:12px;flex-wrap:wrap;flex:1;">
+                <div class="search-box" style="width:260px;">
+                  <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                  <input type="text" id="userSearch" class="form-control" placeholder="Search name, email, city...">
+                </div>
+                <select id="userRoleFilter" class="form-control" style="width:170px;padding-left:14px;">
+                  <option value="all">All Roles</option>
+                  <option value="ADMIN">ADMIN</option>
+                  <option value="MANAGER">MANAGER</option>
+                  <option value="CUSTOMER">CUSTOMER</option>
+                  <option value="DRIVER">DRIVER</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="openAddUserModal()">
+                <i class="fa-solid fa-user-plus"></i> Add User
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>User ID</th>
+                    <th>Name & Email</th>
+                    <th>Role</th>
+                    <th>Phone & City</th>
+                    <th>Status</th>
+                    <th>Account Control</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 3: MANAGERS & DRIVERS -->
+        <section class="view-section" id="orgView">
+          <div class="tabs-nav">
+            <button class="tab-btn active" id="tabOrgManagers" onclick="switchOrgTab('managers')">
+              <i class="fa-solid fa-user-tie"></i> Branch Managers
+            </button>
+            <button class="tab-btn" id="tabOrgDrivers" onclick="switchOrgTab('drivers')">
+              <i class="fa-solid fa-id-card"></i> All Drivers
+            </button>
+          </div>
+
+          <div id="orgManagersSection" class="card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Manager ID</th>
+                    <th>Name & Email</th>
+                    <th>Branch City</th>
+                    <th>Phone</th>
+                    <th>Vehicles Managed</th>
+                    <th>Bookings</th>
+                    <th>Revenue (INR)</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adminManagersBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="orgDriversSection" class="card" style="display:none;">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Driver ID</th>
+                    <th>Driver Name</th>
+                    <th>City & Phone</th>
+                    <th>Licence & Expiry</th>
+                    <th>Assigned Vehicle</th>
+                    <th>Branch Manager</th>
+                    <th>Trips & Rating</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="adminDriversBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: FLEET MANAGEMENT -->
+        <section class="view-section" id="fleetView">
+          <div class="card" style="margin-bottom: 24px;">
+            <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:12px;flex-wrap:wrap;flex:1;">
+                <div class="search-box" style="width:260px;">
+                  <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                  <input type="text" id="fleetSearch" class="form-control" placeholder="Search car, plate, city...">
+                </div>
+                <select id="fleetStatusFilter" class="form-control" style="width:170px;padding-left:14px;">
+                  <option value="all">All Statuses</option>
+                  <option value="available">Available</option>
+                  <option value="rented">Rented</option>
+                  <option value="maintenance">Maintenance</option>
+                  <option value="disabled">Disabled</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" onclick="openAddCarModal()">
+                <i class="fa-solid fa-plus"></i> Add Vehicle
+              </button>
+            </div>
+          </div>
+
+          <div class="cars-grid" id="adminCarsGrid"></div>
+        </section>
+
+        <!-- SECTION: CUSTOMER BOOKING REQUESTS -->
+        <section class="view-section" id="booking-requestsView">
+          <div class="card" style="margin-bottom:24px;">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+              <div style="display:flex;gap:12px;flex-wrap:wrap;flex:1;">
+                <div class="search-box" style="width:260px;">
+                  <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                  <input type="text" id="reqSearch" class="form-control" placeholder="Search booking ID, customer, car...">
+                </div>
+                <select id="reqStatusFilter" class="form-control" style="width:200px;padding-left:14px;">
+                  <option value="all">All Requests</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="UNDER_REVIEW">Under Review</option>
+                  <option value="APPROVED">Approved</option>
+                  <option value="DRIVER_SEARCHING">Driver Searching</option>
+                  <option value="DRIVER_REQUESTED">Driver Requested</option>
+                  <option value="DRIVER_ACCEPTED">Driver Accepted</option>
+                  <option value="CONFIRMED">Confirmed</option>
+                  <option value="REJECTED">Rejected</option>
+                  <option value="CANCELLED">Cancelled</option>
+                </select>
+              </div>
+              <button class="btn btn-secondary btn-sm" onclick="adminReqMgr && adminReqMgr.loadRequests()">
+                <i class="fa-solid fa-rotate"></i> Refresh Requests
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Customer</th>
+                    <th>Vehicle</th>
+                    <th>Pickup & Drop-off</th>
+                    <th>Dates & Duration</th>
+                    <th>Rental Amount</th>
+                    <th>Driver Requirement</th>
+                    <th>Booking Status</th>
+                    <th>Requested</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminBookingRequestsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 5: RESERVATION MONITOR -->
+        <section class="view-section" id="reservationsView">
+          <div class="card" style="margin-bottom:24px;">
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+              <div class="search-box" style="width:260px;">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="resSearch" class="form-control" placeholder="Search booking ID, customer, car...">
+              </div>
+              <select id="resStatusFilter" class="form-control" style="width:180px;padding-left:14px;">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="in-progress">In-Progress</option>
+                <option value="completed">Completed</option>
+                <option value="cancelled">Cancelled</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="table-container">
+              <table class="custom-table">
+                <thead>
+                  <tr>
+                    <th>Booking ID</th>
+                    <th>Customer</th>
+                    <th>Vehicle</th>
+                    <th>Dates & Route</th>
+                    <th>Total (INR)</th>
+                    <th>Driver & Trip</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="adminResTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 6: REPORTS -->
+        <section class="view-section" id="reportsView">
+          <div class="card" style="margin-bottom:24px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;">
+              <div>
+                <h3 style="font-size:1.1rem;font-weight:700;">Platform-Wide Analytics & Utilization</h3>
+                <p style="font-size:0.85rem;color:var(--text-muted);">Live aggregated data across all Indian cities in INR</p>
+              </div>
+              <button class="btn btn-accent" onclick="exportAdminCSV()">
+                <i class="fa-solid fa-download"></i> Export All Reservations CSV
+              </button>
+            </div>
+          </div>
+
+          <div class="dashboard-grid">
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-chart-column"></i> Bookings by Vehicle Type</div>
+              </div>
+              <div style="height:280px;"><canvas id="adminTypeChart"></canvas></div>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <div class="card-title"><i class="fa-solid fa-file-invoice"></i> Key Performance Metrics</div>
+              </div>
+              <div class="table-container">
+                <table class="custom-table">
+                  <thead>
+                    <tr><th>Metric</th><th>Live Value</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>Fleet Utilization</strong></td><td id="admUtil">—</td></tr>
+                    <tr><td><strong>Avg Daily Rental Rate</strong></td><td id="admAdr">—</td></tr>
+                    <tr><td><strong>Customer Retention</strong></td><td id="admRetention">—</td></tr>
+                    <tr><td><strong>Avg Customer Rating</strong></td><td id="admRating">—</td></tr>
+                    <tr><td><strong>Vehicles in Maintenance</strong></td><td id="admMaint">—</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- CREATE USER MODAL -->
+  <div class="modal-overlay" id="userModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Create Platform User</h3>
+        <span class="close-modal" onclick="closeUserModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      <form id="userForm">
+        <div class="modal-body">
+          <div class="form-grid">
+            <div>
+              <label class="form-label">Full Name</label>
+              <input type="text" id="uFormName" class="form-control" required>
+            </div>
+            <div>
+              <label class="form-label">Email</label>
+              <input type="email" id="uFormEmail" class="form-control" required>
+            </div>
+            <div>
+              <label class="form-label">Role</label>
+              <select id="uFormRole" class="form-control" style="padding-left:14px;">
+                <option value="MANAGER">MANAGER</option>
+                <option value="CUSTOMER">CUSTOMER</option>
+                <option value="DRIVER">DRIVER</option>
+                <option value="ADMIN">ADMIN</option>
+              </select>
+            </div>
+            <div>
+              <label class="form-label">Password</label>
+              <input type="password" id="uFormPassword" class="form-control" value="Carease@123" minlength="6" required>
+            </div>
+            <div>
+              <label class="form-label">Phone (+91)</label>
+              <input type="text" id="uFormPhone" class="form-control" placeholder="+91 98300 12345" required>
+            </div>
+            <div>
+              <label class="form-label">City</label>
+              <input type="text" id="uFormCity" class="form-control" value="Kolkata" required>
+            </div>
+            <div class="form-grid-full">
+              <label class="form-label">License No. (Optional)</label>
+              <input type="text" id="uFormLicense" class="form-control" placeholder="WB-0620200012345">
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeUserModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary"><i class="fa-solid fa-user-check"></i> Create Account</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ADD / EDIT CAR MODAL -->
+  <div class="modal-overlay" id="carModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="carModalTitle">Add Vehicle</h3>
+        <span class="close-modal" onclick="closeCarModal()"><i class="fa-solid fa-xmark"></i></span>
+      </div>
+      <form id="carForm">
+        <div class="modal-body">
+          <input type="hidden" id="carFormId">
+          <div class="form-grid">
+            <div><label class="form-label">Vehicle Name</label><input type="text" id="carFormName" class="form-control" required></div>
+            <div><label class="form-label">Brand</label><input type="text" id="carFormBrand" class="form-control" required></div>
+            <div>
+              <label class="form-label">Type</label>
+              <select id="carFormType" class="form-control" style="padding-left:14px;">
+                <option value="Hatchback">Hatchback</option>
+                <option value="Sedan">Sedan</option>
+                <option value="Premium Sedan">Premium Sedan</option>
+                <option value="SUV">SUV</option>
+                <option value="MUV">MUV</option>
+                <option value="Luxury EV">Luxury EV</option>
+                <option value="Luxury SUV">Luxury SUV</option>
+              </select>
+            </div>
+            <div><label class="form-label">Year</label><input type="number" id="carFormYear" class="form-control" value="2024" required></div>
+            <div><label class="form-label">RTO Registration</label><input type="text" id="carFormPlate" class="form-control" required></div>
+            <div><label class="form-label">Daily Rate (₹)</label><input type="number" id="carFormRate" class="form-control" value="3500" required></div>
+            <div>
+              <label class="form-label">Fuel</label>
+              <select id="carFormFuel" class="form-control" style="padding-left:14px;">
+                <option value="Petrol">Petrol</option>
+                <option value="Diesel">Diesel</option>
+                <option value="Electric">Electric</option>
+                <option value="Hybrid">Hybrid</option>
+                <option value="CNG">CNG</option>
+              </select>
+            </div>
+            <div><label class="form-label">Mileage</label><input type="number" step="0.1" id="carFormMileage" class="form-control" value="15" required></div>
+            <div><label class="form-label">Seats</label><input type="number" id="carFormSeats" class="form-control" value="5" required></div>
+            <div>
+              <label class="form-label">Status</label>
+              <select id="carFormStatus" class="form-control" style="padding-left:14px;">
+                <option value="available">Available</option>
+                <option value="rented">Rented</option>
+                <option value="maintenance">Maintenance</option>
+                <option value="disabled">Disabled</option>
+              </select>
+            </div>
+            <div><label class="form-label">City</label><input type="text" id="carFormCity" class="form-control" value="Kolkata" required></div>
+            <div><label class="form-label">Assigned Manager</label><select id="carFormManager" class="form-control" style="padding-left:14px;"></select></div>
+            <div class="form-grid-full"><label class="form-label">Image URL</label><input type="url" id="carFormImage" class="form-control" required></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" onclick="closeCarModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Vehicle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/shared/api.js"></script>
+  <script src="/shared/requestManager.js"></script>
+  <script src="/admin/admin-app.js"></script>
+</body>
+
+</html>
